@@ -118,6 +118,44 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .social-row a, .text-link { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; }
 .social-row a:hover, .text-link:hover { text-decoration: underline; }
 .text-link { color: var(--link); }
+/* Conceptual engineering lifecycle: original process diagram, optional exploration. */
+.lifecycle { container-type: inline-size; margin-top: 22px; padding-top: 15px; border-top: 1px solid #1b1b1766; color: var(--signal); }
+.lifecycle-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; }
+.lifecycle-heading h2 { font-size: 13px; font-weight: 850; }
+.lifecycle-heading > span { font-size: 11px; color: #31351e; font-weight: 650; }
+.lifecycle-steps { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0 16px; list-style: none; padding: 0; margin: 0; }
+.lifecycle-step { position: relative; min-width: 0; }
+.lifecycle-step button { width: 100%; min-height: 44px; display: grid; place-items: center; padding: 5px 2px; border: 2px solid var(--signal); background: #fffdf4; color: var(--signal); box-shadow: 2px 3px var(--signal); font-size: clamp(10px, 2.25cqi, 12px); font-weight: 800; text-transform: uppercase; transition: transform .16s var(--ease), box-shadow .16s var(--ease); }
+.lifecycle-step button.lifecycle-security { background: var(--yellow); }
+.lifecycle-step button[aria-pressed="true"] { outline: 1px dashed var(--signal); outline-offset: 3px; }
+.lifecycle-step button:focus-visible { outline: 3px solid #244fc9; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .lifecycle-step button:hover { transform: translate(-1px,-2px); box-shadow: 3px 5px var(--signal); }
+}
+.lifecycle-step button:active { transform: translate(2px,2px); box-shadow: none; }
+.lifecycle-arrow { position: absolute; top: 15px; right: -16px; color: var(--signal); pointer-events: none; }
+.lifecycle-track { position: relative; display: grid; justify-items: center; padding-top: 12px; gap: 4px; }
+.lifecycle-track::before { content: ""; position: absolute; top: 16px; left: 50%; width: calc(100% + 16px); height: 1px; background: var(--signal); }
+.lifecycle-step:last-child .lifecycle-track::before { content: none; }
+.lifecycle-dot { position: relative; z-index: 1; width: 8px; height: 8px; border: 1.5px solid var(--signal); background: var(--signal); border-radius: 50%; animation: lifecycle-signal .48s var(--ease) both; }
+.lifecycle-step:nth-child(2) .lifecycle-dot { animation-delay: .19s; }
+.lifecycle-step:nth-child(3) .lifecycle-dot { animation-delay: .38s; }
+.lifecycle-step:nth-child(4) .lifecycle-dot { animation-delay: .57s; }
+.lifecycle-step:nth-child(5) .lifecycle-dot { animation-delay: .76s; }
+.lifecycle-step button[aria-pressed="true"] ~ .lifecycle-track .lifecycle-dot { background: var(--yellow); transform: scale(1.55); }
+@keyframes lifecycle-signal { 35% { scale: 1.65; background: var(--yellow); } }
+.lifecycle-number { font: 700 10px var(--font-mono); line-height: 1; }
+.lifecycle-detail { font-size: 12px; line-height: 1.5; color: #31351e; margin-top: 10px; min-height: 3em; }
+.lifecycle-detail strong { color: var(--signal); }
+@container (max-width: 420px) {
+  .lifecycle-steps { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 12px; }
+  .lifecycle-step { grid-column: span 2; }
+  .lifecycle-step:nth-child(3) .lifecycle-arrow, .lifecycle-step:nth-child(3) .lifecycle-track::before { display: none; }
+  .lifecycle-step:nth-child(4) { grid-column: 2 / span 2; }
+  .lifecycle-step:nth-child(5) { grid-column: 4 / span 2; }
+  .lifecycle-step button { font-size: 11px; }
+  .lifecycle-detail { min-height: 4.5em; }
+}
 .intro-aside { background: var(--surface); color: var(--ink); border-left: var(--edge); display: flex; flex-direction: column; min-width: 0; }
 .availability { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 750; line-height: 1.5; padding: 16px 20px; background: var(--yellow); color: var(--signal); border-bottom: var(--edge); }
 .availability span, .status-dot { display: inline-block; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }

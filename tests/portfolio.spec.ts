@@ -334,3 +334,33 @@ test("LinkedIn-aligned profile, completed education and certification validity",
   expect(internalProject).toMatchObject({ name: "Ducking Checkmarking", bullets: expect.arrayContaining([expect.stringContaining("Internal operations")]) });
   expect(JSON.stringify(internalProject)).not.toMatch(/React|Laravel|MySQL|Redis|PHP|TanStack|Chart\.js/);
 });
+
+test("engineering lifecycle keeps five stages visible and supports optional interaction", async ({ page }) => {
+  await page.goto("/");
+  const lifecycle = page.getByRole("region", { name: "Engineering lifecycle" });
+  await expect(lifecycle.getByRole("button")).toHaveCount(5);
+  await expect(lifecycle.getByRole("button", { name: "Design" })).toHaveAttribute("aria-pressed", "true");
+  const stages = ["Build", "Secure", "Deploy", "Operate"];
+  for (const stage of stages) {
+    const previous = await lifecycle.locator("[aria-live]").innerText();
+    const button = lifecycle.getByRole("button", { name: stage, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(lifecycle.locator('button[aria-pressed="true"]')).toHaveCount(1);
+    await expect(lifecycle.locator("[aria-live]")).not.toHaveText(previous);
+  }
+  await lifecycle.getByRole("button", { name: "Secure", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(lifecycle.getByRole("button", { name: "Secure" })).toHaveAttribute("aria-pressed", "true");
+  await expect(lifecycle.locator("[aria-live]")).toContainText("security");
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(lifecycle.getByRole("button")).toHaveCount(5);
+    expect(await lifecycle.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  }
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await expect(lifecycle.getByRole("button", { name: "Secure" })).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(lifecycle.locator(".lifecycle-dot").first()).toHaveCSS("animation-name", "none");
+});

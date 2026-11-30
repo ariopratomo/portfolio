@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { certificationPeriod, profile, projects } from "../data/portfolio";
 import { pageHref } from "../navigation";
+import { EngineeringLifecycle } from "./EngineeringLifecycle";
 import { ArrowUpRight, ArrowRight, MapPin, Code2, Briefcase, Mail, FileText } from "lucide-react";
 
 export function Homepage() {
@@ -36,6 +37,7 @@ export function Homepage() {
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Briefcase size={17} /> LinkedIn <ArrowUpRight size={13} /></a>
             <a href={`mailto:${profile.email}`}><Mail size={17} /> Email</a>
           </div>
+          <EngineeringLifecycle />
         </div>
         <aside className="intro-aside" aria-label="Professional focus">
           <div className="availability"><span /> Production engineering · 6+ years</div>
