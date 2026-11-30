@@ -37,6 +37,9 @@ export interface Project {
   color: string; // accent color for project card
   coverImage?: string;
   coverImageAlt?: string;
+  coverImageSize?: { width: number; height: number };
+  coverImageCaption?: string;
+  featuredTech?: string[];
   techStack: Record<string, TechItem[]>;
   features: Feature[];
   challenges: Challenge[];
@@ -156,13 +159,18 @@ export const projects: Project[] = [
   {
     id: "ducking-platform",
     title: "Ducking Platform",
-    subtitle: "Cross-border e-commerce · Laravel to Go modernization",
+    subtitle: "Cross-border e-commerce · React member frontend · Go & Laravel backend",
     description:
-      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. The platform connects Indonesian buyers with Chinese marketplaces. I rebuilt the member-facing backend in Go for higher concurrency while maintaining the Laravel internal ecosystem and React web interfaces. The work spans marketplace integrations, order workflows, operational dashboards, security and deployment.",
+      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. On member.ducking.id, I develop the React 19 and TypeScript customer-facing frontend, including product search, grouped carts, purchase orders, messaging and dashboards. I also rebuilt the member-facing backend from Laravel to Go for higher concurrency and maintain the internal Laravel ecosystem. The work spans frontend architecture, marketplace integrations, security and deployment.",
     role: "Primary engineer · Fullstack Engineer",
     duration: "August 2020 – Present",
     status: "Production",
     color: "indigo",
+    coverImage: "/ducking-member-login.webp",
+    coverImageAlt: "Public sign-in screen of the Ducking member web application",
+    coverImageSize: { width: 1363, height: 936 },
+    coverImageCaption: "Live member.ducking.id — public sign-in screen. Authenticated customer data is not shown.",
+    featuredTech: ["React 19", "TypeScript", "Go", "Laravel", "MySQL"],
     links: [
       { label: "member.ducking.id", url: "https://member.ducking.id" },
     ],
@@ -187,6 +195,7 @@ export const projects: Project[] = [
       ],
       "Backend Core": [
         { name: "Go", category: "Language" },
+        { name: "Laravel", category: "Internal applications" },
         { name: "Gin", category: "HTTP Framework" },
         { name: "GORM", category: "ORM" },
         { name: "MySQL", category: "Database" },
@@ -373,6 +382,7 @@ export const projects: Project[] = [
     color: "cyan",
     coverImage: "/panggung-studio.png",
     coverImageAlt: "Panggung Studio landscape preview from the project README",
+    coverImageSize: { width: 1280, height: 640 },
     links: [
       { label: "Source code", url: "https://github.com/a-clowndev/panggung-studio" },
       { label: "Releases", url: "https://github.com/a-clowndev/panggung-studio/releases" },
@@ -417,6 +427,7 @@ export const projects: Project[] = [
     color: "emerald",
     coverImage: "/ducking-id.png",
     coverImageAlt: "Landing page Ducking company profile",
+    coverImageSize: { width: 1902, height: 867 },
     links: [
       { label: "Live Site", url: "https://ducking.id" },
     ],

@@ -30,6 +30,27 @@ test("homepage, case-study navigation and direct links", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Ducking combines the member frontend and backend in one featured case study", async ({ page }) => {
+  await page.goto("/");
+  const ducking = page.locator(".work-featured");
+  await expect(ducking.getByRole("heading", { name: "Ducking Platform" })).toBeVisible();
+  await expect(ducking).toContainText("React member frontend");
+  await expect(ducking.locator(".work-stack")).toContainText("React 19");
+  await expect(ducking.locator(".work-stack")).toContainText("Go");
+  const cover = ducking.getByRole("img", { name: "Public sign-in screen of the Ducking member web application" });
+  await expect(cover).toBeVisible();
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1363);
+  await ducking.getByRole("link", { name: "Read Ducking Platform case study" }).click();
+  await expect(page).toHaveURL(/project=ducking-platform/);
+  await expect(page.getByRole("heading", { name: "Ducking Platform", level: 1 })).toBeVisible();
+  await expect(page.locator("figcaption")).toContainText("public sign-in screen");
+  await page.getByRole("button", { name: "Frontend State" }).click();
+  await expect(page.locator("#tech-stack").getByText("Zustand", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Backend Core" }).click();
+  await expect(page.locator("#tech-stack").getByText("Go", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Grouped Cart System" })).toBeVisible();
+});
+
 test("mobile navigation and all views fit without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
