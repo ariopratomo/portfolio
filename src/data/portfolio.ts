@@ -101,7 +101,7 @@ export const profile: Profile = {
   title: "Software Engineer | Go, Laravel & React | Backend Architecture, APIs & Application Security",
   tagline: "I build production software from scratch and own its technical direction, from architecture and APIs to deployment and support.",
   about:
-    "I’m a software engineer in Jakarta with over six years of experience building and operating production applications. I built Ducking ID’s cross-border e-commerce platform from scratch and take primary responsibility for its technical direction within a small engineering team. My core focus is Go and Laravel backend engineering, supported by React, relational databases, third-party APIs and cloud infrastructure. I migrated the customer-facing backend from Laravel to Go, maintain the separate React and Laravel internal operations platform, and integrate Taobao and 1688 through a dedicated Go service. I also remediate reported vulnerabilities and improve secure application workflows. Outside work, I develop Panggung Studio, an open-source Android broadcasting studio. I’m open to software engineering opportunities involving reliable backend systems, product development and technical ownership.",
+    "I’m a software engineer in Jakarta with over six years of experience building and operating production applications. I built Ducking ID’s cross-border e-commerce platform from scratch and take primary responsibility for its technical direction within a small engineering team. My core focus is Go and Laravel backend engineering, supported by React, relational databases, third-party APIs and cloud infrastructure. I migrated the customer-facing backend from Laravel to Go, maintain separate internal operations tooling, and integrate Taobao and 1688 through a dedicated service consumed by the member backend. I also remediate reported vulnerabilities and improve secure application workflows. Outside work, I develop Panggung Studio, an open-source Android broadcasting studio. I’m open to software engineering opportunities involving reliable backend systems, product development and technical ownership.",
   location: "Jakarta, Indonesia",
   email: "ariopratomo123@gmail.com",
   github: "https://github.com/ariopratomo",
@@ -130,10 +130,10 @@ export const profile: Profile = {
       description:
         "Built Ducking ID’s cross-border e-commerce platform from the ground up and lead its technical direction as the primary engineer within a small team.",
       highlights: [
-        "Design and deliver the internal Laravel platform, including architecture, data models, backend and web interfaces, deployment and production support.",
+        "Design and deliver the internal operations platform, including architecture, data models, backend and web interfaces, deployment and production support.",
         "Migrated the customer-facing member backend from Laravel to Go using a feature-based modular monolith; the member application now runs on React and Go.",
-        "Build and maintain a dedicated Go integration service for Taobao and 1688, supporting marketplace discovery, order workflows and provider reliability.",
-        "Develop and maintain Checkmarking, a separate React and Laravel internal operations platform supporting customer management, procurement, billing, fulfillment and reporting.",
+        "Build and maintain a dedicated Go integration service consumed by the member backend for Taobao and 1688 product discovery, order workflows and provider reliability.",
+        "Develop and maintain Checkmarking, a separate internal operations platform supporting customer management, procurement, billing, fulfillment and reporting.",
         "Manage Linux servers, GitHub Actions CI/CD, cloud provisioning and DigitalOcean Spaces (S3-compatible object storage).",
         "Remediate reported vulnerabilities, strengthen access controls and resolve business-logic and secure file-handling issues.",
         "Contribute to other Wigatha Group systems, including backend work for Printidea and shared landing-page infrastructure across Ducking, Ethcargo and Printidea.",
@@ -163,7 +163,7 @@ export const projects: Project[] = [
     title: "Ducking Platform",
     subtitle: "Cross-border e-commerce · React member frontend · Go backend",
     description:
-      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. On member.ducking.id, I develop the React 19 and TypeScript customer-facing frontend, including product search, grouped carts, purchase orders, messaging and dashboards. I migrated the member-facing backend from Laravel to Go for concurrency and maintainability. The current member application uses React and Go; internal operational systems are maintained separately. The work spans frontend architecture, a dedicated marketplace integration service, security and deployment.",
+      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. On member.ducking.id, I develop the React 19 and TypeScript customer-facing frontend, including product search, grouped carts, purchase orders, messaging and dashboards. I migrated the member-facing backend from Laravel to Go for concurrency and maintainability. The current member application uses React and Go; internal operational systems are maintained separately. The member backend consumes a dedicated marketplace integration service for Taobao and 1688. The work spans frontend architecture, backend engineering, security and deployment.",
     role: "Primary engineer · Fullstack Engineer",
     duration: "August 2020 – Present",
     status: "Production",
@@ -378,7 +378,7 @@ export const projects: Project[] = [
       frontendState: "Zustand (client) + TanStack Query (server) + React Hook Form (forms)",
       backendState: "Stateless JWT with Redis for caching and session management",
       apiDesign: "RESTful JSON with Swagger/OpenAPI documentation",
-      marketplaceIntegration: "Dedicated integration service with provider-specific adapters and a normalized customer-facing contract",
+      marketplaceIntegration: "Dedicated integration service consumed by the member backend, with provider-specific adapters and a normalized customer-facing contract",
       databaseStrategy: "Customer-facing data contracts with clear boundaries to separate operational systems",
     },
     lessons: [
@@ -397,8 +397,8 @@ export const projects: Project[] = [
   {
     id: "ducking-checkmarking",
     title: "Ducking Checkmarking",
-    subtitle: "Internal operations · React frontend · Laravel backend",
-    description: "Checkmarking is Ducking’s internal operations platform, separate from the customer-facing member application. My work spans the React interface and Laravel backend that support customer management, procurement, billing, fulfillment and reporting. The public case study focuses on engineering decisions rather than confidential screens, business rules or operational records.",
+    subtitle: "Internal operations · Business workflows & data integrity",
+    description: "Checkmarking is Ducking’s internal operations platform, separate from the customer-facing member application. My work spans the workflows and engineering behind customer management, procurement, billing, fulfillment and reporting. This case study covers the business scope and engineering lessons; the technology stack and implementation details are intentionally withheld.",
     role: "Primary engineer · Fullstack Engineer",
     duration: "Ongoing",
     status: "Internal",
@@ -408,27 +408,7 @@ export const projects: Project[] = [
       nodes: ["Customer & order management", "Procurement & billing", "Fulfillment & reporting"],
       caption: "Conceptual illustration of operational domains; not an internal screen or system architecture.",
     },
-    featuredTech: ["React", "Laravel", "PHP", "MySQL", "Redis"],
-    techStack: {
-      Frontend: [
-        { name: "React", version: "18", category: "Operational interface" },
-        { name: "JavaScript", category: "Language" },
-        { name: "TanStack Query", category: "Server state" },
-        { name: "Vite", category: "Build tool" },
-        { name: "Chart.js", category: "Reporting visualizations" },
-      ],
-      Backend: [
-        { name: "Laravel", version: "11", category: "Application framework" },
-        { name: "PHP", category: "Language" },
-        { name: "MySQL", category: "Relational database" },
-        { name: "Redis", category: "Cache and background processing" },
-      ],
-      "Integrations & quality": [
-        { name: "OAuth 2.0", category: "Authentication" },
-        { name: "S3-compatible storage", category: "Document storage" },
-        { name: "PHPUnit", category: "Regression testing" },
-      ],
-    },
+    techStack: {},
     features: [
       { name: "Customer & Lead Management", description: "Internal tools for maintaining customer records, managing leads and coordinating staff workflows.", tags: ["CRM", "operations"] },
       { name: "Procurement & Order Management", description: "Interfaces and backend workflows supporting order review, purchasing and operational coordination.", tags: ["procurement", "workflow"] },
@@ -446,11 +426,10 @@ export const projects: Project[] = [
     metrics: {},
     security: [],
     architecture: {
-      interface: "React-based internal operational tooling",
-      backend: "Laravel application supporting business workflows",
+      scope: "Staff-facing operational workflows and business process support",
       dataIntegrity: "Relational data with transaction boundaries and versioned historical records",
       quality: "Targeted regression tests for calculation, record history and state transitions",
-      disclosure: "Internal application. Private URLs, source code, screenshots, business rules and operational records are intentionally excluded.",
+      disclosure: "Internal application. Technology choices, private URLs, source code, screenshots, business rules and operational records are intentionally excluded.",
     },
     lessons: [
       "A billing record is historical evidence, not a live calculation. Preserve the version that was issued rather than rewriting history after a later edit.",
@@ -467,14 +446,14 @@ export const projects: Project[] = [
     id: "ducking-marketplace-integration",
     title: "Ducking Marketplace Integration",
     subtitle: "Dedicated Go service · Taobao & 1688 APIs",
-    description: "A dedicated Go service for connecting Ducking’s applications to Taobao and 1688 directly through their provider APIs. It separates marketplace-specific request handling, product discovery, order integration and credential lifecycle from the customer-facing application and internal operations. This case study describes engineering decisions without exposing private integration details.",
+    description: "A dedicated Go service consumed by Ducking’s member backend to connect directly to Taobao and 1688 provider APIs. It isolates marketplace-specific request handling, product discovery, order integration and credential lifecycle from the member backend’s core business logic. This case study describes engineering decisions without exposing private integration details.",
     role: "Software Engineer",
     duration: "Ongoing",
     status: "Internal",
     color: "indigo",
     diagram: {
       label: "Marketplace integration overview",
-      nodes: ["Ducking applications", "Go marketplace integration", "Taobao · 1688"],
+      nodes: ["Member backend", "Marketplace integration service", "Taobao · 1688"],
       caption: "Conceptual service boundary; not a deployment or network diagram.",
     },
     featuredTech: ["Go", "Gin", "Redis", "SQLite", "OpenAPI"],
@@ -509,7 +488,7 @@ export const projects: Project[] = [
     metrics: {},
     security: [],
     architecture: {
-      boundary: "Dedicated service between Ducking applications and external marketplaces",
+      boundary: "The member backend consumes the dedicated service for external marketplace integration",
       providers: "Provider-specific clients and request/response adapters",
       contracts: "Normalized product and trade responses with documented API interfaces",
       reliability: "Explicit failure classification and bounded retry/circuit-breaker design",

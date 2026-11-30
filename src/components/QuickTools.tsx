@@ -4,7 +4,7 @@ import type { Page } from "../navigation";
 import { profile } from "../data/portfolio";
 
 const homeSections = ["About", "Experience", "Projects", "Skills", "Education", "Certifications", "Contact"];
-const projectSections = ["Tech Stack", "Features", "Challenges", "Architecture"];
+const projectSections = ["Features", "Challenges", "Architecture"];
 const builderSections = ["Resume Form", "Resume Preview"];
 const sectionId = (label: string) => label.toLowerCase().replaceAll(" ", "-");
 
@@ -67,7 +67,7 @@ export function QuickTools({ page, onGoHome }: { page: Page; onGoHome: () => voi
     setShareOpen(false);
   }
 
-  const sections = page.type === "home" ? homeSections : page.type === "project" ? projectSections : page.type === "resume-builder" ? builderSections : [];
+  const sections = page.type === "home" ? homeSections : page.type === "project" ? (Object.keys(page.project.techStack).length ? ["Tech Stack", ...projectSections] : projectSections) : page.type === "resume-builder" ? builderSections : [];
   const actions = [
     { label: "Copy current link", run: () => void copy("link") },
     { label: "Copy share snippet", run: () => void copy("snippet") },
