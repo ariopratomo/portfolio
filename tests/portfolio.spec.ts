@@ -379,10 +379,11 @@ test("lifecycle signal traverses the stages, pulses, marches the border and paus
   const signal = lifecycle.locator(".lifecycle-runner-dot");
   await expect(lifecycle).toHaveAttribute("data-running", "true");
   await expect(runner).toHaveAttribute("data-phase", "dwell");
-  await expect(lifecycle.locator(".lifecycle-bulge")).toHaveAttribute("d", /^M /);
+  await expect(lifecycle.locator(".lifecycle-bulge")).not.toHaveAttribute("d", /^M /);
   await expect(lifecycle.locator("button[aria-pressed=true] .lifecycle-outline rect")).toHaveCSS("animation-name", "lifecycle-march");
   for (const [index, stage] of ["Build", "Secure", "Deploy", "Operate", "Design"].entries()) {
     await expect(runner).toHaveAttribute("data-phase", "travel", { timeout: 4000 });
+    await expect(lifecycle.locator(".lifecycle-bulge")).toHaveAttribute("d", /^M /);
     // Still on the previous stage during transit; only activate when the signal arrives.
     await expect(runner).toHaveAttribute("data-stage", String(index));
     await expect(runner).toHaveAttribute("data-stage", String((index + 1) % 5), { timeout: 4500 });

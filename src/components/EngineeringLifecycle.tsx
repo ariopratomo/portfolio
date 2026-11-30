@@ -51,11 +51,10 @@ function measureRail(element: HTMLDivElement): Rail {
   const stops = [0];
   const lengths = paths.map((path, i) => {
     const a = anchors[i], b = anchors[i + 1];
-    // On narrow screens the pipe winds around, rather than through, the second row.
+    // On narrow screens the second row runs right-to-left so the pipe turns once.
     const route = Math.abs(a.y - b.y) < 2 ? [a, b] : [
       a, { x: bounds.width - 9, y: a.y },
-      { x: bounds.width - 9, y: a.y + 30 }, { x: 9, y: a.y + 30 },
-      { x: 9, y: b.y }, b,
+      { x: bounds.width - 9, y: b.y }, b,
     ];
     path.setAttribute("d", roundedRoute(route));
     const length = path.getTotalLength();
@@ -107,9 +106,18 @@ function paintRail(rail: Rail, clock: Clock) {
   rail.runner.dataset.phase = phase;
   rail.dot.setAttribute("opacity", (1 - .65 * pulse).toFixed(3));
 
+  // At rest the marker is a normal rail dot. The moving envelope expands
+  // and contracts gently when leaving or arriving at a stage.
+  if (phase === "dwell") {
+    rail.bulge.removeAttribute("d");
+    return;
+  }
+  const ramp = Math.min(1, progress * 9, (1 - progress) * 9);
+  const strength = ramp * ramp * (3 - 2 * ramp);
+
   // A compact, tapered envelope around the moving point. The rest of the pipe
   // never changes width, and the envelope follows bends using the same rail.
-  const halfLength = 21;
+  const halfLength = 17;
   const left: Point[] = [], right: Point[] = [];
   for (let i = 0; i <= 20; i++) {
     const offset = (i / 20 * 2 - 1) * halfLength;
@@ -126,7 +134,7 @@ function paintRail(rail: Rail, clock: Clock) {
     // Extend the tangent at endpoints so the bulge still surrounds the first/last dot.
     const extension = d - Math.max(0, Math.min(rail.length, d));
     const x = center.x + dx / magnitude * extension, y = center.y + dy / magnitude * extension;
-    const width = 1.25 + 6.5 * Math.cos(offset / halfLength * Math.PI / 2) ** 2;
+    const width = 1.25 + 4.2 * strength * Math.cos(offset / halfLength * Math.PI / 2) ** 2;
     const nx = -dy / magnitude * width, ny = dx / magnitude * width;
     left.push({ x: x + nx, y: y + ny });
     right.push({ x: x - nx, y: y - ny });
@@ -213,7 +221,6 @@ export function EngineeringLifecycle() {
     if (rail.current) paintRail(rail.current, clock.current);
   }
 
-
   return (
     <section ref={section} className="lifecycle" aria-label="Engineering lifecycle" data-running={running}>
       <div className="lifecycle-heading">
@@ -259,7 +266,7 @@ export function EngineeringLifecycle() {
           {stages.slice(1).map(stage => <path key={stage.label} className="lifecycle-rail-piece" />)}
           <path className="lifecycle-bulge" />
           <g className="lifecycle-runner" data-stage={selected}>
-            <circle className="lifecycle-runner-dot" r="4.7" />
+            <circle className="lifecycle-runner-dot" r="3.4" />
           </g>
         </svg>
       </div>
