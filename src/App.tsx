@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { type Project } from "./data/portfolio";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { profile } from "./data/portfolio";
 import { Navbar } from "./components/Navbar";
 import { Homepage } from "./components/Homepage";
 import { Hero } from "./components/Hero";
@@ -9,87 +9,47 @@ import { Challenges } from "./components/Challenges";
 import { Architecture } from "./components/Architecture";
 import { Footer } from "./components/Footer";
 import { QuickTools } from "./components/QuickTools";
-import { ResumeBuilder } from "./features/resume/ResumeBuilder";
+import { PublicResume } from "./components/PublicResume";
+import { readPage, type Page } from "./navigation";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
 
-export type Page = { type: "home" } | { type: "project"; project: Project } | { type: "resume-builder" };
-type Theme = "light" | "dark";
-
-const getInitialTheme = (): Theme => {
-  if (typeof window === "undefined") return "dark";
-  const stored = window.localStorage.getItem("theme");
-  if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-};
+export type { Page } from "./navigation";
+const ResumeBuilder = lazy(() => import("./features/resume/ResumeBuilder").then(m => ({ default: m.ResumeBuilder })));
 
 function App() {
-  const [page, setPage] = useState<Page>({ type: "home" });
-  const [theme] = useState<Theme>(getInitialTheme);
-
+  const [page] = useState<Page>(() => readPage(window.location.search));
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  useEffect(() => {
-    const title =
-      page.type === "resume-builder"
-        ? "Ario | Resume Builder"
-        : page.type === "project"
-          ? `Ario | ${page.project.title}`
-          : "Ario | Software Engineer"
-    document.title = title;
+    document.title = page.type === "project" ? `${page.project.title} | ${profile.name}` :
+      page.type === "resume-builder" ? "Resume Builder | Ario Pratomo" :
+      page.type === "cv" ? "Résumé | Ario Pratomo" : "Ario Pratomo | Software Engineer";
+    if (window.location.hash) {
+      requestAnimationFrame(() => {
+        try { document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView(); } catch { /* Ignore malformed URL fragments. */ }
+      });
+    }
   }, [page]);
 
-  const handleViewProject = (project: Project) => {
-    setPage({ type: "project", project });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleGoHome = () => {
-    setPage({ type: "home" });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleGoResume = () => {
-    setPage({ type: "resume-builder" });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
-    <div
-      className={`min-h-screen font-sans ${
-        theme === "dark" ? "bg-zinc-950 text-zinc-100" : "bg-white text-slate-900"
-      }`}
-    >
-      <Navbar page={page.type} onGoHome={handleGoHome} onOpenResume={handleGoResume} />
-
-      {page.type === "home" && <Homepage onViewProject={handleViewProject} />}
-
-      {page.type === "project" && (
-        <>
+    <div className="min-h-screen font-sans app-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <Navbar page={page.type} />
+      <main id="main-content" tabIndex={-1}>
+        {page.type === "home" && <Homepage />}
+        {page.type === "project" && <>
           <Hero project={page.project} />
           <TechStack techStack={page.project.techStack} />
           <Features features={page.project.features} />
           <Challenges challenges={page.project.challenges} />
-          <Architecture
-            metrics={page.project.metrics}
-            architecture={page.project.architecture}
-            security={page.project.security}
-            lessons={page.project.lessons}
-          />
-        </>
-      )}
-
-      {page.type === "resume-builder" && <ResumeBuilder />}
-
+          <Architecture metrics={page.project.metrics} architecture={page.project.architecture} security={page.project.security} lessons={page.project.lessons} />
+        </>}
+        {page.type === "cv" && <PublicResume />}
+        {page.type === "resume-builder" && <Suspense fallback={<p className="shell py-16" role="status">Loading résumé editor…</p>}><ResumeBuilder /></Suspense>}
+      </main>
       <Footer />
-      <QuickTools page={page} onGoHome={handleGoHome} />
-      <SpeedInsights />
-      <Analytics />
+      <QuickTools page={page} onGoHome={() => window.location.assign("./")} />
+      {import.meta.env.PROD && import.meta.env.VITE_VERCEL_ANALYTICS === "1" && page.type !== "resume-builder" && <><SpeedInsights /><Analytics /></>}
     </div>
   );
 }
-
 export default App;

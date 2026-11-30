@@ -1,73 +1,37 @@
-# React + TypeScript + Vite
+# Ario Pratomo — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A recruiter-focused software engineering portfolio with project case studies, a printable public résumé, and a separate, client-side résumé builder.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 24 and pnpm 11.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm lint
+pnpm build
+pnpm audit
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The E2E tests use the production build, so run `pnpm build` before them. Set `CHROMIUM_EXECUTABLE_PATH` only if you need to test with an existing Chromium executable.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Content and routes
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- `src/data/portfolio.ts`: single source of truth for profile, experience, skills, education and projects.
+- `/`: portfolio homepage.
+- `/?project=ducking-platform` (or another project ID): shareable project detail page.
+- `/?view=cv`: printable public CV.
+- `/?view=resume`: private-in-browser résumé editor. It starts with blank details; optionally load the portfolio profile.
+
+Query-string routes work on a static host without custom rewrite rules.
+
+## Privacy and deployment
+
+The résumé builder does not send information to an AI service or persist it on a server. The review prompt is explicitly copied only by the user. Export your draft before leaving. Never use `VITE_*` variables for credentials: Vite embeds them in browser assets. If AI provider credentials were previously configured in a deployed build, revoke them and redeploy after removing the variables.
+
+Vercel Analytics and Speed Insights are opt-in through the **non-secret** flag `VITE_VERCEL_ANALYTICS=1` on Vercel; both are omitted in the résumé editor. The site includes basic Vercel security response headers. Actual header delivery must be verified on the final deployment.
+
+The Panggung Studio preview is from the project's public README ([source](https://github.com/a-clowndev/panggung-studio/blob/main/assets/preview-landscape.png)). The previous member-dashboard screenshot, which contained transaction figures, was removed from the current tree; it may remain accessible in Git history. Do not publish employer/customer data, unapproved screenshots, or unsupported performance metrics.

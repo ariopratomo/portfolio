@@ -20,24 +20,24 @@ export function Architecture({
 
   return (
     <Section id="architecture">
-      <SectionTitle subtitle="Production-grade architecture designed for scalability and team collaboration.">
-        Architecture & Metrics
+      <SectionTitle subtitle="Design decisions, security considerations and lessons from implementation.">
+        Architecture & Security
       </SectionTitle>
 
       {/* Metrics grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-12">
+      {metricItems.length > 0 && <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-12">
         {metricItems.map((m) => (
           <div
             key={m.label}
             className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-5 text-center hover:border-primary/30 transition-colors"
           >
             <div className="text-3xl font-bold gradient-text mb-1">
-              {m.value}+
+              {m.value}
             </div>
             <div className="text-sm text-zinc-500">{m.label}</div>
           </div>
         ))}
-      </div>
+      </div>}
 
       {/* Architecture details */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -1,305 +1,88 @@
-import { profile, projects, type Project } from "../data/portfolio";
-import { Section, SectionTitle } from "./Section";
-import {
-  MapPin,
-  Mail,
-  ChevronDown,
-  ArrowRight,
-  Briefcase,
-  GraduationCap,
-  Award,
-} from "lucide-react";
+import { certificationPeriod, profile, projects } from "../data/portfolio";
+import { pageHref } from "../navigation";
+import { ArrowUpRight, ArrowRight, MapPin, Code2, Briefcase, Mail, FileText } from "lucide-react";
 
-const renderBold = (text: string) =>
-  text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={idx} className="font-semibold text-zinc-100">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <span key={idx}>{part}</span>;
-  });
-
-export function Homepage({ onViewProject }: { onViewProject: (p: Project) => void }) {
+export function Homepage() {
   return (
-    <>
-      {/* ===== Hero ===== */}
-      <section className="relative min-h-[85vh] flex items-center justify-center px-4 sm:px-6 overflow-hidden pt-20">
-        {/* Background grid */}
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-          }}
-        />
-        <div className="absolute top-1/4 -left-32 w-96 h-96 bg-primary/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-accent/15 rounded-full blur-[120px]" />
-
-        <div className="relative max-w-3xl mx-auto text-center animate-fade-in-up">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/80 text-sm text-zinc-400 mb-8">
-            <MapPin size={14} />
-            {profile.location}
+    <div className="shell home">
+      <section className="intro" aria-labelledby="intro-title">
+        <div className="intro-copy">
+          <p className="location"><MapPin size={15} /> {profile.location}</p>
+          <h1 id="intro-title">{profile.name}<span>.</span></h1>
+          <p className="intro-role">{profile.title.split(" | ")[0]}.<br /><span>{profile.title.split(" | ").slice(1).join(" · ")}</span></p>
+          <p className="intro-description">{profile.tagline}</p>
+          <div className="action-row">
+            <a className="action primary" href="#projects">Explore my work <ArrowRight size={17} /></a>
+            <a className="action secondary" href="?view=cv"><FileText size={17} /> View résumé</a>
           </div>
-
-          <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight mb-4">
-            <span className="gradient-text">{profile.name}</span>
-          </h1>
-
-          <p className="text-xl sm:text-2xl text-zinc-400 font-medium mb-6">
-            {profile.title}
-          </p>
-
-          <p className="text-zinc-500 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-            {profile.tagline}
-          </p>
-
-          <div className="flex justify-center gap-3 mb-16">
-            <a
-              href={`mailto:${profile.email}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors"
-            >
-              <Mail size={16} />
-              Contact
-            </a>
-            <a
-              href="#projects"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-700 text-zinc-300 text-sm font-medium hover:bg-zinc-800/50 transition-colors"
-            >
-              View Project
-              <ArrowRight size={16} />
-            </a>
+          <div className="social-row">
+            <a href={profile.github} target="_blank" rel="noopener noreferrer"><Code2 size={17} /> GitHub <ArrowUpRight size={13} /></a>
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Briefcase size={17} /> LinkedIn <ArrowUpRight size={13} /></a>
+            <a href={`mailto:${profile.email}`}><Mail size={17} /> Email</a>
           </div>
+        </div>
+        <aside className="intro-aside" aria-label="Professional focus">
+          <div className="availability"><span /> Production engineering · 6+ years</div>
+          <div className="focus-entry"><span>Currently</span><strong>{profile.experience[0].role}</strong><p>{profile.experience[0].company} · {profile.experience[0].period}</p></div>
+          <div className="focus-entry"><span>Core stack</span><strong>Go · Laravel · React</strong><p>Backend architecture, REST APIs, security</p></div>
+          <div className="focus-entry"><span>Outside work</span><strong>Open-source systems</strong><p>Android, Rust & native media tooling</p></div>
+        </aside>
+      </section>
 
-          <a
-            href="#about"
-            className="inline-flex flex-col items-center gap-1 text-zinc-600 hover:text-zinc-400 transition-colors"
-          >
-            <span className="text-xs uppercase tracking-widest">Scroll</span>
-            <ChevronDown size={20} className="animate-bounce" />
-          </a>
+      <section id="projects" className="portfolio-section">
+        <div className="section-heading"><h2>Selected work</h2><p>Production platforms and independent open-source engineering.</p></div>
+        <div className="work-list">
+          {projects.map((project, index) => (
+            <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""}`}>
+              <div className="work-visual">
+                {project.coverImage ? <img src={project.coverImage} alt={project.coverImageAlt || project.title} loading="lazy" width={project.id === "panggung-studio" ? 1280 : 1902} height={project.id === "panggung-studio" ? 640 : 867} /> :
+                  <div className="project-diagram">
+                    <div className="diagram-label">{project.id === "ducking-platform" ? "Member & operations architecture" : "Shared content platform"}</div>
+                    {(project.id === "ducking-platform" ? ["Member web & internal dashboard", "Go API + Laravel services", "MySQL · Redis · marketplace APIs"] : ["3 brand domains", "Nginx routing", "WordPress + Elementor"]).map((name, i) => <div key={name} className="diagram-node">{i > 0 && <span aria-hidden="true" className="diagram-connector"/>}{name}</div>)}
+                  </div>}
+              </div>
+              <div className="work-copy">
+                <div className="work-meta"><span className="status-dot"/>{project.status}<span className="meta-separator"/> {project.role}</div>
+                <h3>{project.title}</h3>
+                <p className="work-subtitle">{project.subtitle}</p>
+                <p>{project.description.replace(/\*\*/g, "")}</p>
+                <div className="work-stack">{Object.values(project.techStack).flat().slice(0, 5).map(tech => <span key={tech.name}>{tech.name}</span>)}</div>
+                <a className="text-link" href={pageHref({ type: "project", project })} aria-label={`Read ${project.title} case study`}>Read case study <ArrowRight size={15}/></a>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* ===== About ===== */}
-      <Section id="about">
-        <SectionTitle subtitle="A brief introduction">About</SectionTitle>
-        <div className="max-w-3xl mx-auto">
-          <p className="text-zinc-400 text-lg leading-relaxed">{profile.about}</p>
-        </div>
-      </Section>
+      <section id="experience" className="portfolio-section">
+        <div className="section-heading"><h2>Experience</h2><p>From first implementation to day-to-day production ownership.</p></div>
+        {profile.experience.map(exp => <article className="experience-row" key={exp.company}>
+          <div><p className="work-meta">{exp.period}</p><h3>{exp.role}</h3><p className="company-name">{exp.company}</p></div>
+          <div><p className="lead-text">{exp.description}</p><ul className="detail-list">{exp.highlights.map(h => <li key={h}>{h}</li>)}</ul></div>
+        </article>)}
+      </section>
 
-      {/* ===== Skills ===== */}
-      <Section id="skills">
-        <SectionTitle subtitle="Technologies and tools I work with">
-          Skills
-        </SectionTitle>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Object.entries(profile.skills).map(([category, items]) => (
-            <div
-              key={category}
-              className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-5 hover:border-primary/30 transition-colors"
-            >
-              <h3 className="text-sm font-semibold text-primary-light uppercase tracking-wider mb-3">
-                {category}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {items.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-2.5 py-1 text-xs rounded-md bg-zinc-800/80 text-zinc-300 border border-zinc-700/50"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ===== Experience ===== */}
-      <Section id="experience">
-        <SectionTitle subtitle="Professional work history">
-          Experience
-        </SectionTitle>
-        <div className="max-w-3xl mx-auto space-y-8">
-          {profile.experience.map((exp) => (
-            <div
-              key={exp.company + exp.period}
-              className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-6 hover:border-primary/30 transition-colors"
-            >
-              <div className="flex items-start gap-4 mb-4">
-                <div className="mt-1 w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
-                  <Briefcase size={18} className="text-primary-light" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-zinc-100">
-                    {exp.role}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-                    <span>{exp.company}</span>
-                    <span className="text-zinc-700">|</span>
-                    <span>{exp.period}</span>
-                  </div>
-                </div>
-              </div>
-              <p className="text-zinc-400 text-sm mb-4">{exp.description}</p>
-              <ul className="space-y-2">
-                {exp.highlights.map((h) => (
-                  <li
-                    key={h}
-                    className="flex items-start gap-2.5 text-sm text-zinc-400"
-                  >
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0" />
-                    {h}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ===== Education ===== */}
-      <Section id="education">
-        <SectionTitle subtitle="Academic background">Education</SectionTitle>
-        <div className="max-w-3xl mx-auto space-y-6">
-          {profile.education.map((edu) => (
-            <div
-              key={edu.institution + edu.period}
-              className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-6 hover:border-primary/30 transition-colors"
-            >
-              <div className="flex items-start gap-4">
-                <div className="mt-1 w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center flex-shrink-0">
-                  <GraduationCap size={18} className="text-accent" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-zinc-100">
-                    {edu.degree}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-                    <span>{edu.institution}</span>
-                    <span className="text-zinc-700">|</span>
-                    <span>{edu.period}</span>
-                  </div>
-                  {edu.description && (
-                    <p className="text-zinc-400 text-sm mt-2">
-                      {edu.description}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ===== Certifications ===== */}
-      <Section id="certifications">
-        <SectionTitle subtitle="Professional certifications">
-          Certifications
-        </SectionTitle>
-        <div className="max-w-3xl mx-auto space-y-4">
-          {profile.certifications.map((cert) => (
-            <div
-              key={cert}
-              className="flex items-center gap-4 rounded-xl bg-zinc-900/60 border border-zinc-800 p-5 hover:border-primary/30 transition-colors"
-            >
-              <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
-                <Award size={18} className="text-amber-400" />
-              </div>
-              <span className="text-zinc-300 text-sm">{cert}</span>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ===== Featured Project ===== */}
-      <Section id="projects">
-        <SectionTitle subtitle="Production project I built end-to-end">
-          Featured Project
-        </SectionTitle>
-        <div className="max-w-3xl mx-auto">
-          {projects.map((project) => (
-            <button
-              key={project.id}
-              onClick={() => onViewProject(project)}
-              className="w-full text-left rounded-xl bg-zinc-900/60 border border-zinc-800 p-6 sm:p-8 hover:border-primary/40 transition-all group cursor-pointer"
-            >
-              {project.coverImage && (
-                <div className="mb-5 overflow-hidden rounded-lg border border-white/10 bg-zinc-900/70">
-                  <img
-                    src={project.coverImage}
-                    alt={project.coverImageAlt || `${project.title} screenshot`}
-                    className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                    loading="lazy"
-                  />
-                </div>
-              )}
-
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-zinc-100 group-hover:text-primary-light transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-zinc-500 text-sm mt-1">
-                    {project.subtitle}
-                  </p>
-                </div>
-                <ArrowRight
-                  size={20}
-                  className="text-zinc-600 group-hover:text-primary-light group-hover:translate-x-1 transition-all mt-1 flex-shrink-0"
-                />
-              </div>
-
-              <p className="text-zinc-400 text-sm leading-relaxed mb-5">
-                {renderBold(project.description)}
-              </p>
-
-              <div className="flex flex-wrap gap-2 mb-5">
-                <span className="px-2.5 py-1 text-xs rounded-md bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
-                  {project.role}
-                </span>
-                <span className="px-2.5 py-1 text-xs rounded-md bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
-                  {project.duration}
-                </span>
-                <span className="px-2.5 py-1 text-xs rounded-md bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
-                  Solo Developer
-                </span>
-              </div>
-
-              {/* Stats row */}
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-zinc-800/50">
-                <div className="text-center">
-                  <div className="text-lg font-bold gradient-text">
-                    {project.features.length}
-                  </div>
-                  <div className="text-xs text-zinc-500">Features</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg font-bold gradient-text">
-                    {project.challenges.length}
-                  </div>
-                  <div className="text-xs text-zinc-500">Challenges</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg font-bold gradient-text">
-                    {Object.keys(project.techStack).reduce(
-                      (sum, k) => sum + project.techStack[k].length,
-                      0
-                    )}
-                  </div>
-                  <div className="text-xs text-zinc-500">Technologies</div>
-                </div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </Section>
-    </>
+      <section id="about" className="portfolio-section split-section">
+        <div className="section-heading"><h2>About me</h2><p>How I approach engineering.</p></div>
+        <p className="lead-text">{profile.about}</p>
+      </section>
+      <section id="skills" className="portfolio-section">
+        <div className="section-heading"><h2>Technical toolkit</h2><p>Technologies and practices across production and independent projects.</p></div>
+        <dl className="skills-list">{Object.entries(profile.skills).map(([category, skills]) => <div key={category}><dt>{category}</dt><dd>{skills.join(" · ")}</dd></div>)}</dl>
+      </section>
+      <div className="credentials-grid">
+        <section id="education" className="portfolio-section">
+          <div className="section-heading"><h2>Education</h2></div>
+          {profile.education.map(edu => <article key={edu.institution} className="credential"><h3>{edu.degree}</h3><p>{edu.institution}</p><p className="work-meta">{edu.period}{edu.description && ` · ${edu.description}`}</p></article>)}
+        </section>
+        <section id="certifications" className="portfolio-section">
+          <div className="section-heading"><h2>Certifications</h2></div>{profile.certifications.map(cert => <article className="credential" key={cert.name}><h3>{cert.name}</h3><p>{cert.issuer}</p><p className="work-meta">{certificationPeriod(cert)}</p></article>)}
+        </section>
+      </div>
+      <section id="contact" className="contact-section">
+        <div><h2>Let’s talk engineering.</h2><p>Interested in software engineering opportunities involving backend systems, product development and technical ownership.</p></div>
+        <a className="action primary" href={`mailto:${profile.email}`}>Get in touch <ArrowUpRight size={17}/></a>
+      </section>
+    </div>
   );
 }

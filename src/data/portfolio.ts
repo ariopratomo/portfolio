@@ -33,7 +33,6 @@ export interface Project {
   description: string;
   role: string;
   duration: string;
-  teamSize: number;
   status: string;
   color: string; // accent color for project card
   coverImage?: string;
@@ -64,6 +63,19 @@ export interface Education {
   description?: string;
 }
 
+export interface Certification {
+  name: string;
+  issuer: string;
+  issued: string;
+  expires?: string;
+  expired?: boolean;
+}
+
+export function certificationPeriod(cert: Certification): string {
+  if (!cert.expires) return cert.issued;
+  return `${cert.issued} · ${cert.expired ? "Expired" : "Valid until"} ${cert.expires}`;
+}
+
 export interface Profile {
   name: string;
   title: string;
@@ -74,59 +86,67 @@ export interface Profile {
   github: string;
   linkedin: string;
   skills: Record<string, string[]>;
-  certifications: string[];
+  certifications: Certification[];
   experience: Experience[];
   education: Education[];
 }
 
 export const profile: Profile = {
   name: "Ario Pratomo",
-  title: "Software Engineer | Fullstack (Laravel, Golang, React) | CI/CD & Cloud",
-  tagline: "Fullstack Engineer dengan 5+ tahun pengalaman membangun dan mengelola sistem production end-to-end",
+  title: "Software Engineer | Go, Laravel & React | Backend Architecture, APIs & Application Security",
+  tagline: "I build production software from scratch and own its technical direction, from architecture and APIs to deployment and support.",
   about:
-    "Fullstack Engineer dengan 5+ tahun pengalaman dalam membangun dan mengelola sistem production end-to-end, mencakup backend, frontend, dan infrastruktur. Memiliki fokus pada backend development menggunakan Laravel dan Golang, termasuk pengembangan API dengan kebutuhan high concurrency dan scalable architecture. Berpengalaman dalam CI/CD, cloud infrastructure, dan deployment untuk memastikan sistem berjalan stabil, efisien, dan mudah dikembangkan.",
+    "I’m a software engineer in Jakarta with over six years of experience building and operating production applications. I built Ducking ID’s cross-border e-commerce platform from scratch and take primary responsibility for its technical direction within a small engineering team. My core focus is Go and Laravel backend engineering, supported by React, relational databases, third-party APIs and cloud infrastructure. I rebuilt the customer-facing Laravel backend in Go and continue to modernize legacy systems. I also remediate reported vulnerabilities and improve secure application workflows. Outside work, I develop Panggung Studio, an open-source Android broadcasting studio. I’m open to software engineering opportunities involving reliable backend systems, product development and technical ownership.",
   location: "Jakarta, Indonesia",
   email: "ariopratomo123@gmail.com",
   github: "https://github.com/ariopratomo",
   linkedin: "https://www.linkedin.com/in/arioprtmo",
   skills: {
-    Backend: ["Laravel", "Golang", "REST API", "Clean Architecture", "MySQL", "Redis"],
-    Frontend: ["React", "TypeScript", "Tailwind CSS", "Zustand", "TanStack Query", "Vite"],
-    Infrastructure: ["Docker", "GitHub Actions", "Linux", "DigitalOcean Spaces", "Traefik"],
-    Security: ["JWT", "bcrypt", "Rate Limiting", "reCAPTCHA", "ClamAV"],
-    Practices: ["CI/CD", "Clean Architecture", "Domain-Driven Design", "Git", "API Documentation"],
+    Backend: ["Go", "Laravel", "REST APIs", "MySQL", "Redis", "Database Administration", "Clean Architecture", "Node.js"],
+    Frontend: ["React", "JavaScript", "TypeScript", "Tailwind CSS", "Zustand", "TanStack Query", "Vite", "Responsive Web Design", "Progressive Web Applications"],
+    Infrastructure: ["CI/CD", "GitHub Actions", "Linux System Administration", "Cloud Computing", "DigitalOcean Spaces (S3)", "Docker", "Traefik"],
+    Security: ["Application Security", "API Security", "Cybersecurity", "Vulnerability Remediation", "JWT", "bcrypt", "Rate Limiting", "reCAPTCHA", "ClamAV"],
+    Practices: ["Software Development", "Web Development", "System Design", "Git", "GitHub", "API Documentation"],
+    "Open-source development": ["Rust", "Android", "Jetpack Compose", "libobs", "OpenGL ES", "MediaCodec"],
   },
   certifications: [
-    "Setting Up Server dengan Alibaba Cloud Elastic Compute Service",
-    "Studi Kasus Web Geolocation dengan Laravel dan HERE Maps",
-    "Full-Stack Website Designer",
+    { name: "Pre Security Certificate", issuer: "TryHackMe", issued: "May 2026", expires: "May 2029" },
+    { name: "Setting Up Server dengan Alibaba Cloud Elastic Compute Service", issuer: "CODEPOLITAN", issued: "January 2021" },
+    { name: "Studi Kasus Web Geolocation dengan Laravel dan HERE Maps", issuer: "CODEPOLITAN", issued: "May 2020" },
+    { name: "Membangun Progressive Web Apps", issuer: "Dicoding Indonesia", issued: "December 2019", expires: "December 2022", expired: true },
+    { name: "Full-Stack Website Designer", issuer: "BuildWithAngga", issued: "September 2019" },
+    { name: "Belajar Dasar Pemrograman Web", issuer: "Dicoding Indonesia", issued: "August 2019", expires: "August 2022", expired: true },
   ],
   experience: [
     {
       company: "Ducking ID",
       role: "Fullstack Engineer",
-      period: "Agustus 2020 – Present",
+      period: "August 2020 – Present",
       description:
-        "Merancang dan mengembangkan platform e-commerce end-to-end mencakup backend, frontend, dan infrastruktur.",
+        "Built Ducking ID’s cross-border e-commerce platform from the ground up and lead its technical direction as the primary engineer within a small team.",
       highlights: [
-        "Core System Architecture: Merancang dan mengembangkan platform utama menggunakan Laravel monolith architecture, dengan pendekatan pragmatis untuk memaksimalkan development speed pada sistem berbasis CRUD dan e-commerce",
-        "High-Concurrency API (Golang): Mengembangkan service API Member terpisah menggunakan Golang (feature-based monolith) untuk menangani kebutuhan throughput dan concurrency yang lebih tinggi",
-        "Internal System & Frontend: Mengembangkan dashboard operasional berbasis ReactJS yang terintegrasi langsung dengan ekosistem data perusahaan",
-        "DevOps & Infrastructure: Mendesain dan mengimplementasikan CI/CD pipeline GitHub Actions serta mengelola provisioning cloud infrastructure",
-        "Storage Optimization: Mengimplementasikan DigitalOcean Spaces (S3-compatible object storage) untuk pengelolaan aset statis yang scalable dan cost-efficient",
+        "Design and deliver the core Laravel platform, including architecture, databases, backend and web interfaces, deployment and production support.",
+        "Rebuilt the customer-facing member backend from Laravel to Go with a feature-based monolith for higher concurrency and throughput; maintain the Laravel internal applications.",
+        "Integrate Taobao and 1688 marketplace APIs and handle external service quotas, product search, order workflows and operational data.",
+        "Develop React-based operational dashboards and integrate customer-facing and internal systems across separate databases.",
+        "Manage Linux servers, GitHub Actions CI/CD, cloud provisioning and DigitalOcean Spaces (S3-compatible object storage).",
+        "Remediate reported vulnerabilities, strengthen access controls and resolve business-logic and secure file-handling issues.",
+        "Contribute to other Wigatha Group systems, including backend work for Printidea and shared landing-page infrastructure across Ducking, Ethcargo and Printidea.",
       ],
     },
   ],
   education: [
     {
       institution: "STMIK Nusa Mandiri Jakarta",
-      degree: "Gelar Sarjana, Sistem Informasi",
+      degree: "Bachelor’s degree, Information Systems",
       period: "2016 – 2020",
+      description: "GPA: 3.71",
     },
     {
       institution: "Universitas Bina Sarana Informatika",
-      degree: "Diploma, Sistem Informasi",
+      degree: "Diploma, Information Systems",
       period: "2016 – 2019",
+      description: "GPA: 3.69",
     },
   ],
 };
@@ -136,16 +156,13 @@ export const projects: Project[] = [
   {
     id: "ducking-platform",
     title: "Ducking Platform",
-    subtitle: "Full-Stack E-Commerce Platform",
+    subtitle: "Cross-border e-commerce · Laravel to Go modernization",
     description:
-      "End-to-end e-commerce platform connecting Indonesian buyers with Chinese marketplaces. Built with **React 19 frontend** and **Go backend** — covering **product search**, **cart management**, **order lifecycle**, real-time messaging, async email delivery, and multi-layer security.",
-    role: "Software Engineer",
-    duration: "3 Months (parallel with UI/UX)",
-    teamSize: 1,
+      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. The platform connects Indonesian buyers with Chinese marketplaces. I rebuilt the member-facing backend in Go for higher concurrency while maintaining the Laravel internal ecosystem and React web interfaces. The work spans marketplace integrations, order workflows, operational dashboards, security and deployment.",
+    role: "Primary engineer · Fullstack Engineer",
+    duration: "August 2020 – Present",
     status: "Production",
     color: "indigo",
-    coverImage: "/Ducking.jpg",
-    coverImageAlt: "Dashboard Ducking Platform preview",
     links: [
       { label: "Member Dashboard", url: "https://member.ducking.id" },
     ],
@@ -224,7 +241,7 @@ export const projects: Project[] = [
       {
         name: "Cascading Address System",
         description:
-          "4-level address selector (Province to Village) with Redis caching for fast lookup across 90K+ records.",
+          "Four-level address selector from province to village, with Redis caching for address lookups.",
         tags: ["full-stack", "geolocation", "caching"],
       },
       {
@@ -268,16 +285,16 @@ export const projects: Project[] = [
       {
         title: "Concurrent Rate Limiting",
         problem:
-          "Non-atomic rate limit checks allowed concurrent requests to bypass limits under high load.",
+          "Enforcing rate limits consistently under concurrent traffic.",
         solution:
-          "Replaced with atomic Redis pipeline for single round-trip counter operations. Added fail-closed pattern to deny requests if the cache layer is unavailable.",
+          "Use atomic Redis operations and explicit failure handling to maintain consistent security decisions under load.",
       },
       {
         title: "File Upload Security",
         problem:
           "Header-only file validation was insufficient — file type could be spoofed by modifying the Content-Type header.",
         solution:
-          "Implemented content-based file type detection by reading file magic bytes. Validates actual content against declared extension across all upload endpoints.",
+          "Implemented content-based file type validation rather than relying on the declared Content-Type alone.",
       },
       {
         title: "Token Revocation",
@@ -298,7 +315,7 @@ export const projects: Project[] = [
         problem:
           "Cart items nested multiple levels deep across separate databases. Both backend grouping and frontend selection logic needed to stay performant.",
         solution:
-          "Pre-grouped JSON response from backend with ORM preloading. Frontend uses nested object structure for O(1) lookups with cascading selection logic.",
+          "Pre-grouped JSON responses with ORM preloading and nested frontend state for cascading selections.",
       },
       {
         title: "Email Delivery Reliability",
@@ -308,15 +325,7 @@ export const projects: Project[] = [
           "Moved to async queue with priority levels, retry with exponential backoff, and dead letter queue for failed deliveries.",
       },
     ],
-    metrics: {
-      "Backend Modules": 15,
-      "API Endpoints": 120,
-      "DB Migrations": 90,
-      "Frontend Modules": 12,
-      "Page Components": 20,
-      "Shared Components": 50,
-      "Custom Hooks": 25,
-    },
+    metrics: {},
     security: [
       "JWT access + refresh token pair with server-side revocation",
       "bcrypt password hashing",
@@ -329,7 +338,7 @@ export const projects: Project[] = [
       "Server-side virus scanning on uploads",
       "Fail-closed security middleware",
       "Non-root Docker containers",
-      "Parameterized queries — no raw SQL",
+      "Parameterized database queries",
       "CORS whitelist configuration",
       "Frontend input validation with Zod schemas",
     ],
@@ -340,18 +349,61 @@ export const projects: Project[] = [
       frontendState: "Zustand (client) + TanStack Query (server) + React Hook Form (forms)",
       backendState: "Stateless JWT with Redis for caching and session management",
       apiDesign: "RESTful JSON with Swagger/OpenAPI documentation",
-      databaseStrategy: "Multi-database with domain-isolated schemas",
+      databaseStrategy: "Separate databases serving internal and customer-facing workflows",
     },
     lessons: [
       "Clean Architecture scales well for modular backends with clear domain boundaries",
       "Fail-closed is safer than fail-open for security middleware",
       "Atomic operations prevent race conditions in concurrent environments",
-      "Multi-database isolation prevents cross-domain schema conflicts",
+      "Clear database boundaries help reduce coupling across business domains",
       "Lightweight task queues are operationally simpler than full message brokers for most use cases",
       "Content-based file validation is more reliable than header-only checks",
       "Strategy pattern makes local dev to cloud production transitions seamless",
       "Separating client state stores prevents unnecessary re-renders in complex UIs",
     ],
+  },
+  {
+    id: "panggung-studio",
+    title: "Panggung Studio",
+    subtitle: "Standalone Android live streaming & recording studio",
+    description: "A standalone, open-source Android broadcasting studio powered by libobs, Rust, OpenGL ES 3.2 and Jetpack Compose. It brings multi-source composition, screen and camera capture, audio mixing, hardware-accelerated encoding, local recording and RTMP/SRT streaming to phones without a PC. Built with AI-assisted development and hands-on device testing.",
+    role: "Creator & maintainer",
+    duration: "Active development",
+    status: "Open source",
+    color: "cyan",
+    coverImage: "/panggung-studio.png",
+    coverImageAlt: "Panggung Studio landscape preview from the project README",
+    links: [
+      { label: "Source code", url: "https://github.com/a-clowndev/panggung-studio" },
+      { label: "Releases", url: "https://github.com/a-clowndev/panggung-studio/releases" },
+    ],
+    techStack: {
+      "Native engine": [
+        { name: "libobs", category: "Broadcast engine" },
+        { name: "Rust", category: "Native core" },
+        { name: "OpenGL ES 3.2", category: "GPU compositing" },
+        { name: "MediaCodec", category: "Hardware encoding" },
+      ],
+      "Android & streaming": [
+        { name: "Jetpack Compose", category: "Adaptive interface" },
+        { name: "RTMP / SRT", category: "Streaming transports" },
+        { name: "FFmpeg", category: "Media processing" },
+      ],
+    },
+    features: [
+      { name: "Native scene compositing", description: "Combine screen capture, camera, images and other sources using the OBS engine on Android.", tags: ["libobs", "GPU"] },
+      { name: "Live broadcast & local recording", description: "Hardware-accelerated MediaCodec encoding, including supported 10-bit HDR modes, RTMP/RTMPS and SRT outputs, and separate local recording.", tags: ["MediaCodec", "SRT"] },
+      { name: "Production safeguards", description: "Network reconnection, adaptive streaming and thermal and storage safeguards; capability depends on the device and configuration.", tags: ["reliability", "Android"] },
+      { name: "Adaptive studio interface", description: "Jetpack Compose workspace for portrait phones, landscape phones and tablets.", tags: ["Android", "Compose"] },
+      { name: "Opt-in remote control", description: "OBS WebSocket-compatible and web remote controls, with documented TLS and authentication features.", tags: ["networking", "security"] },
+    ],
+    challenges: [
+      { title: "Running OBS on mobile", problem: "Desktop-oriented native code must work within Android graphics and lifecycle constraints.", solution: "Cross-compiled libobs, a custom GLES compositor and native Android integration." },
+      { title: "Unstable mobile networks", problem: "Live streaming and local recording have different reliability requirements.", solution: "Separate adaptive streaming bitrate from recording and support network reconnect." },
+    ],
+    metrics: {},
+    security: ["Remote access is opt-in", "Authentication and TLS support are documented in the public repository", "Device-specific behavior remains subject to testing"],
+    architecture: { engine: "libobs + custom OpenGL ES compositor", core: "Rust native engine", UI: "Jetpack Compose", transport: "RTMP / SRT", license: "GPL-2.0-or-later" },
   },
   {
     id: "ducking-company-profile",
@@ -361,7 +413,6 @@ export const projects: Project[] = [
       "Public-facing company profile and content management system for Ducking ID. Built with Laravel monolith — featuring a full CMS admin panel, blog/article system, dynamic service pages, marketing landing pages, SEO optimization with XML sitemaps, and bilingual support (ID/EN).",
     role: "Fullstack Engineer",
     duration: "Ongoing (since 2020)",
-    teamSize: 1,
     status: "Production",
     color: "emerald",
     coverImage: "/ducking-id.png",
@@ -463,12 +514,7 @@ export const projects: Project[] = [
           "Aggressive caching with Cache::remember() on all frequently accessed content. AJAX-loaded components for testimonials and warehouse data to reduce initial page load.",
       },
     ],
-    metrics: {
-      "Public Pages": 15,
-      "CMS Content Types": 10,
-      "Admin CRUD Modules": 12,
-      "XML Sitemaps": 2,
-    },
+    metrics: {},
     security: [
       "CSRF protection on all forms",
       "Parameterized queries via Eloquent ORM",
@@ -492,7 +538,6 @@ export const projects: Project[] = [
       "Centralized landing page platform built on WordPress + Elementor serving 3 different brands (Ducking, Ethcargo, Printidea). Chose WordPress to delegate landing page creation to the SEO specialist — previously new landing pages were bottlenecked on developer availability. Uses Nginx reverse proxy with path-based rewrite rules to route each brand from one installation.",
     role: "Fullstack Engineer",
     duration: "Ongoing",
-    teamSize: 1,
     status: "Production",
     color: "amber",
     links: [
