@@ -164,7 +164,7 @@ export const projects: Project[] = [
     status: "Production",
     color: "indigo",
     links: [
-      { label: "Member Dashboard", url: "https://member.ducking.id" },
+      { label: "member.ducking.id", url: "https://member.ducking.id" },
     ],
     techStack: {
       "Frontend Core": [

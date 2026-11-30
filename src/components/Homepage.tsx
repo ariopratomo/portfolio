@@ -47,7 +47,10 @@ export function Homepage() {
                 <p className="work-subtitle">{project.subtitle}</p>
                 <p>{project.description.replace(/\*\*/g, "")}</p>
                 <div className="work-stack">{Object.values(project.techStack).flat().slice(0, 5).map(tech => <span key={tech.name}>{tech.name}</span>)}</div>
-                <a className="text-link" href={pageHref({ type: "project", project })} aria-label={`Read ${project.title} case study`}>Read case study <ArrowRight size={15}/></a>
+                <div className="work-actions">
+                  <a className="text-link" href={pageHref({ type: "project", project })} aria-label={`Read ${project.title} case study`}>Read case study <ArrowRight size={15}/></a>
+                  {project.links?.[0] && <a className="text-link" href={project.links[0].url} target="_blank" rel="noopener noreferrer">{project.links[0].label} <ArrowUpRight size={15}/></a>}
+                </div>
               </div>
             </article>
           ))}
