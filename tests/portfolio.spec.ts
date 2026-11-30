@@ -6,7 +6,7 @@ test("homepage, case-study navigation and direct links", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Ario Pratomo | Software Engineer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ario Pratomo.");
-  await expect(page.locator(".work-row")).toHaveCount(4);
+  await expect(page.locator(".work-row")).toHaveCount(5);
   const memberLink = page.getByRole("link", { name: "member.ducking.id", exact: true });
   await expect(memberLink).toBeVisible();
   await expect(memberLink).toHaveAttribute("href", "https://member.ducking.id");
@@ -37,6 +37,7 @@ test("Ducking combines the member frontend and backend in one featured case stud
   await expect(ducking).toContainText("React member frontend");
   await expect(ducking.locator(".work-stack")).toContainText("React 19");
   await expect(ducking.locator(".work-stack")).toContainText("Go");
+  await expect(ducking.locator(".work-stack")).not.toContainText("Laravel");
   const cover = ducking.getByRole("img", { name: /Ducking member product search/ });
   await expect(cover).toBeVisible();
   await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1050);
@@ -50,7 +51,34 @@ test("Ducking combines the member frontend and backend in one featured case stud
   await expect(page.locator("#tech-stack").getByText("Zustand", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Backend Core" }).click();
   await expect(page.locator("#tech-stack").getByText("Go", { exact: true })).toBeVisible();
+  await expect(page.locator("#tech-stack").getByText("Laravel", { exact: true })).toHaveCount(0);
+  await expect(page.locator("#architecture")).toContainText("Coalesce concurrent misses");
+  await expect(page.locator("#architecture")).toContainText("Dedicated integration service");
+  await expect(page.locator("#architecture")).toContainText("Normalize marketplace semantics");
   await expect(page.getByRole("heading", { name: "Grouped Cart System" })).toBeVisible();
+});
+
+test("Checkmarking is a separate internal case study with safe public content", async ({ page }) => {
+  await page.goto("/");
+  const work = page.locator(".work-row");
+  await expect(work.nth(1).getByRole("heading", { name: "Ducking Checkmarking" })).toBeVisible();
+  await expect(work.nth(1).locator(".work-status")).toHaveText("Internal");
+  await expect(work.nth(1).getByText("Operations overview")).toBeVisible();
+  await expect(work.nth(1).locator(".work-stack")).toContainText("Laravel");
+  await expect(work.nth(1).locator(".work-actions a")).toHaveCount(1);
+  await work.nth(1).getByRole("link", { name: "Read Ducking Checkmarking case study" }).click();
+  await expect(page).toHaveURL(/project=ducking-checkmarking/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ducking Checkmarking");
+  await expect(page.locator(".case-image-caption")).toContainText("Conceptual illustration");
+  await expect(page.locator(".case-intro img, .case-intro a[target='_blank']")).toHaveCount(0);
+  await page.getByRole("button", { name: "Backend", exact: true }).click();
+  await expect(page.locator("#tech-stack").getByText("Laravel", { exact: false })).toBeVisible();
+  await expect(page.locator("#challenges summary").filter({ hasText: "Historical Billing Integrity" })).toBeVisible();
+  await expect(page.locator("#architecture")).toContainText("historical evidence");
+  await expect(page.locator("#architecture")).toContainText("refresh dependent reports");
+  await expect(page.getByRole("heading", { name: "Security Measures" })).toHaveCount(0);
+  await page.goto("/?view=cv");
+  await expect(page.getByRole("heading", { name: "Ducking Checkmarking" })).toBeVisible();
 });
 
 test("light and dark themes persist, active navigation follows the section, and motion is accessible", async ({ page }) => {
@@ -83,7 +111,7 @@ test("mobile navigation and all views fit without horizontal overflow", async ({
   await page.getByRole("navigation").getByRole("link", { name: "Work" }).click();
   await expect(page).toHaveURL(/#projects/);
   await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
-  for (const route of ["/", "/?project=ducking-platform", "/?project=panggung-studio", "/?project=ducking-company-profile", "/?project=multi-tenant-landing-page", "/?view=cv", "/?view=resume"]) {
+  for (const route of ["/", "/?project=ducking-platform", "/?project=ducking-checkmarking", "/?project=panggung-studio", "/?project=ducking-company-profile", "/?project=multi-tenant-landing-page", "/?view=cv", "/?view=resume"]) {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
@@ -196,4 +224,5 @@ test("LinkedIn-aligned profile, completed education and certification validity",
   expect(data.education[0].detail).toBe("GPA: 3.71");
   expect(data.experiences[0].role).toBe("Fullstack Engineer");
   expect(data.openSource[0].bullets.join(" ")).toContain("AI-assisted development");
+  expect(data.projects.find((p: { name: string }) => p.name === "Ducking Checkmarking")).toMatchObject({ name: "Ducking Checkmarking", bullets: expect.arrayContaining([expect.stringContaining("Internal operations")]) });
 });

@@ -139,7 +139,7 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .work-status { display: inline-flex; align-items: center; gap: 7px; }
 .work-visual { display: block; min-width: 0; min-height: 200px; border-right: var(--edge); overflow: hidden; background: var(--subtle); }
 .work-visual img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; transition: transform .24s var(--ease); background: #f9f9f6; }
-.work-row:nth-child(2) .work-visual img { background: #242629; }
+.work-row:nth-child(3) .work-visual img { background: #242629; }
 @media (hover: hover) and (pointer: fine) {
   .work-row:hover, .work-row:focus-within { transform: translate(-2px,-2px); box-shadow: 6px 6px var(--shadow); }
   .work-row:hover .work-visual img { transform: scale(1.025); }
@@ -162,7 +162,9 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .work-compact .work-copy { flex: 1; }
 .work-compact .work-copy h3 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
 .project-diagram { height: 100%; display: grid; align-content: center; justify-items: center; gap: 9px; padding: 13px; background: var(--subtle); }
-.diagram-label { font-size: 11px; font-weight: 750; }
+.diagram-label { font-size: 11px; font-weight: 750; text-align: center; }
+.case-diagram { padding: 28px 16px; height: auto; }
+.case-diagram .diagram-node { width: min(100%, 340px); padding: 12px 14px; font-size: 14px; }
 .diagram-node { display: grid; place-items: center; position: relative; width: min(100%, 240px); text-align: center; border: var(--edge); padding: 6px 12px; font-size: 12px; background: var(--surface); }
 .diagram-connector { position: absolute; top: -10px; height: 9px; width: 2px; left: 50%; background: var(--line); }
 
@@ -222,6 +224,7 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .challenge-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; padding: 20px; }
 .challenge-content h3 { color: var(--ink); font-size: 14px; font-weight: 850; }
 .architecture-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; padding-right: 3px; }
+.architecture-grid.architecture-single { grid-template-columns: minmax(0, 1fr); }
 .architecture-panel { border: var(--edge); box-shadow: 3px 3px var(--shadow); background: var(--surface); min-width: 0; }
 .architecture-panel h3 { background: var(--blue); color: var(--signal); border-bottom: var(--edge); padding: 12px 15px; font-size: 18px; font-weight: 850; display: flex; align-items: center; gap: 9px; }
 .architecture-panel:nth-child(2) h3 { background: var(--pink); }
@@ -318,7 +321,8 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
   .work-list, .work-row, .experience-row, .split-section, .credentials-grid, .case-title, .architecture-grid { grid-template-columns: minmax(0,1fr); }
   .work-row { grid-column: auto; }
   .work-visual { min-height: 0; aspect-ratio: 16/11; border-right: 0; border-bottom: var(--edge); }
-  .work-row:nth-child(2) .work-visual { aspect-ratio: 2/1; }
+  .work-row:nth-child(2) .work-visual { aspect-ratio: auto; min-height: 196px; }
+  .work-row:nth-child(3) .work-visual { aspect-ratio: 2/1; }
   .work-copy { padding: 18px; }
   .work-copy h3 { font-size: 1.85rem; }
   .credentials-grid { gap: 0; }

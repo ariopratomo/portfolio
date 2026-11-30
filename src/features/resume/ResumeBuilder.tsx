@@ -257,7 +257,7 @@ export function ResumeBuilder() {
       phone: "", location: profile.location, website: profile.github,
       skills: Array.from(new Set(Object.values(profile.skills).flat())),
       experiences: profile.experience.map(exp => ({ company: exp.company, role: exp.role, period: exp.period, bullets: exp.highlights })),
-      projects: projects.filter(p => p.status === "Production").map(p => ({ name: p.title, role: p.role, period: p.duration, bullets: [p.subtitle, p.description], link: p.links?.[0]?.url })),
+      projects: projects.filter(p => p.status === "Production" || p.status === "Internal").map(p => ({ name: p.title, role: p.role, period: p.duration, bullets: [p.subtitle, p.description], link: p.links?.[0]?.url })),
       education: profile.education.map(edu => ({ school: edu.institution, degree: edu.degree, period: edu.period, detail: edu.description || "" })),
       certifications: profile.certifications.map(cert => ({ name: cert.name, issuer: cert.issuer, year: certificationPeriod(cert) })),
       achievements: [], languages: [],

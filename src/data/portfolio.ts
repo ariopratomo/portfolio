@@ -39,6 +39,7 @@ export interface Project {
   coverImageAlt?: string;
   coverImageSize?: { width: number; height: number };
   coverImageCaption?: string;
+  diagram?: { label: string; nodes: string[]; caption: string };
   gallery?: { src: string; alt: string; caption: string; width: number; height: number }[];
   featuredTech?: string[];
   techStack: Record<string, TechItem[]>;
@@ -100,7 +101,7 @@ export const profile: Profile = {
   title: "Software Engineer | Go, Laravel & React | Backend Architecture, APIs & Application Security",
   tagline: "I build production software from scratch and own its technical direction, from architecture and APIs to deployment and support.",
   about:
-    "I’m a software engineer in Jakarta with over six years of experience building and operating production applications. I built Ducking ID’s cross-border e-commerce platform from scratch and take primary responsibility for its technical direction within a small engineering team. My core focus is Go and Laravel backend engineering, supported by React, relational databases, third-party APIs and cloud infrastructure. I rebuilt the customer-facing Laravel backend in Go and continue to modernize legacy systems. I also remediate reported vulnerabilities and improve secure application workflows. Outside work, I develop Panggung Studio, an open-source Android broadcasting studio. I’m open to software engineering opportunities involving reliable backend systems, product development and technical ownership.",
+    "I’m a software engineer in Jakarta with over six years of experience building and operating production applications. I built Ducking ID’s cross-border e-commerce platform from scratch and take primary responsibility for its technical direction within a small engineering team. My core focus is Go and Laravel backend engineering, supported by React, relational databases, third-party APIs and cloud infrastructure. I migrated the customer-facing backend from Laravel to Go and maintain Checkmarking, the separate internal operations platform built with React and Laravel. I also remediate reported vulnerabilities and improve secure application workflows. Outside work, I develop Panggung Studio, an open-source Android broadcasting studio. I’m open to software engineering opportunities involving reliable backend systems, product development and technical ownership.",
   location: "Jakarta, Indonesia",
   email: "ariopratomo123@gmail.com",
   github: "https://github.com/ariopratomo",
@@ -130,9 +131,9 @@ export const profile: Profile = {
         "Built Ducking ID’s cross-border e-commerce platform from the ground up and lead its technical direction as the primary engineer within a small team.",
       highlights: [
         "Design and deliver the core Laravel platform, including architecture, databases, backend and web interfaces, deployment and production support.",
-        "Rebuilt the customer-facing member backend from Laravel to Go with a feature-based monolith for higher concurrency and throughput; maintain the Laravel internal applications.",
-        "Integrate Taobao and 1688 marketplace APIs and handle external service quotas, product search, order workflows and operational data.",
-        "Develop React-based operational dashboards and integrate customer-facing and internal systems across separate databases.",
+        "Migrated the customer-facing member backend from Laravel to Go using a feature-based modular monolith; the member application now runs on React and Go.",
+        "Integrate Taobao and 1688 through a dedicated marketplace integration service, handling external service quotas, product search, order workflows and operational data.",
+        "Develop and maintain Checkmarking, a separate React and Laravel internal operations platform supporting customer management, procurement, billing, fulfillment and reporting.",
         "Manage Linux servers, GitHub Actions CI/CD, cloud provisioning and DigitalOcean Spaces (S3-compatible object storage).",
         "Remediate reported vulnerabilities, strengthen access controls and resolve business-logic and secure file-handling issues.",
         "Contribute to other Wigatha Group systems, including backend work for Printidea and shared landing-page infrastructure across Ducking, Ethcargo and Printidea.",
@@ -160,9 +161,9 @@ export const projects: Project[] = [
   {
     id: "ducking-platform",
     title: "Ducking Platform",
-    subtitle: "Cross-border e-commerce · React member frontend · Go & Laravel backend",
+    subtitle: "Cross-border e-commerce · React member frontend · Go backend",
     description:
-      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. On member.ducking.id, I develop the React 19 and TypeScript customer-facing frontend, including product search, grouped carts, purchase orders, messaging and dashboards. I also rebuilt the member-facing backend from Laravel to Go for higher concurrency and maintain the internal Laravel ecosystem. The work spans frontend architecture, marketplace integrations, security and deployment.",
+      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. On member.ducking.id, I develop the React 19 and TypeScript customer-facing frontend, including product search, grouped carts, purchase orders, messaging and dashboards. I migrated the member-facing backend from Laravel to Go for concurrency and maintainability. The current member application uses React and Go; internal operational systems are maintained separately. The work spans frontend architecture, a dedicated marketplace integration service, security and deployment.",
     role: "Primary engineer · Fullstack Engineer",
     duration: "August 2020 – Present",
     status: "Production",
@@ -175,7 +176,7 @@ export const projects: Project[] = [
       { src: "/ducking-member-login.webp", alt: "Public sign-in screen of the Ducking member web application", caption: "Public sign-in screen", width: 1363, height: 936 },
       { src: "/ducking-member-tracking.webp", alt: "Live Tracking widget on the member dashboard with an empty case ID field", caption: "Dashboard · Live Tracking empty state (development environment)", width: 478, height: 593 },
     ],
-    featuredTech: ["React 19", "TypeScript", "Go", "Laravel", "MySQL"],
+    featuredTech: ["React 19", "TypeScript", "Go", "MySQL", "Redis"],
     links: [
       { label: "member.ducking.id", url: "https://member.ducking.id" },
     ],
@@ -200,7 +201,6 @@ export const projects: Project[] = [
       ],
       "Backend Core": [
         { name: "Go", category: "Language" },
-        { name: "Laravel", category: "Internal applications" },
         { name: "Gin", category: "HTTP Framework" },
         { name: "GORM", category: "ORM" },
         { name: "MySQL", category: "Database" },
@@ -231,7 +231,7 @@ export const projects: Project[] = [
       {
         name: "Multi-Marketplace Product Search",
         description:
-          "Unified search across multiple Chinese marketplaces with image search, infinite scroll, and real-time currency conversion.",
+          "Unified search across Taobao and 1688 via a dedicated integration service, with image search, provider-supported pagination, and currency conversion.",
         tags: ["full-stack", "search", "api-integration", "e-commerce"],
       },
       {
@@ -315,14 +315,29 @@ export const projects: Project[] = [
         problem:
           "Stateless tokens cannot be invalidated after issuance, but logout and account protection features require revocation.",
         solution:
-          "Server-side token blacklist in Redis with TTL matching token expiry. Cross-tab session sync on frontend using BroadcastChannel API.",
+          "Server-side token revocation and refresh rotation, with cross-tab session synchronization on the frontend.",
+      },
+      {
+        title: "Cache Stampedes & Upstream Reliability",
+        problem: "Concurrent cache misses could multiply supplier API requests and put unnecessary pressure on the application and upstream services.",
+        solution: "Coalesce concurrent cache misses, keep a last-known-good response for recoverable upstream failures, and isolate background enrichment from data already returned to clients.",
+      },
+      {
+        title: "Concurrent Session Refresh",
+        problem: "A token refresh overlapping a security-sensitive account change must not restore a revoked session.",
+        solution: "Make refresh consumption atomic, preserve session identity across rotation, and cover revocation and credential-change boundaries with regression tests.",
+      },
+      {
+        title: "Marketplace Failure Handling",
+        problem: "External services can return transient failures, rate limits or permanent errors; treating them identically amplifies load and confuses clients.",
+        solution: "Use bounded retries for transient errors, circuit breakers, and distinct client-facing failure responses.",
       },
       {
         title: "Multi-Marketplace API Normalization",
         problem:
-          "Multiple marketplace APIs with different contracts and response structures, but the frontend expects a unified interface.",
+          "Marketplace providers differ in response structures, units, pagination and supported capabilities, but the frontend needs a consistent interface.",
         solution:
-          "Separate service layer per marketplace behind a unified handler with a transformer layer to normalize responses. Real-time currency conversion from database rates.",
+          "Use provider-specific adapters to a dedicated integration service and normalize response semantics at the customer-facing boundary, retaining compatibility during provider changes.",
       },
       {
         title: "Hierarchical Cart State",
@@ -363,17 +378,85 @@ export const projects: Project[] = [
       frontendState: "Zustand (client) + TanStack Query (server) + React Hook Form (forms)",
       backendState: "Stateless JWT with Redis for caching and session management",
       apiDesign: "RESTful JSON with Swagger/OpenAPI documentation",
-      databaseStrategy: "Separate databases serving internal and customer-facing workflows",
+      marketplaceIntegration: "Dedicated integration service with provider-specific adapters and a normalized customer-facing contract",
+      databaseStrategy: "Customer-facing data contracts with clear boundaries to separate operational systems",
     },
     lessons: [
-      "Clean Architecture scales well for modular backends with clear domain boundaries",
-      "Fail-closed is safer than fail-open for security middleware",
-      "Atomic operations prevent race conditions in concurrent environments",
-      "Clear database boundaries help reduce coupling across business domains",
-      "Lightweight task queues are operationally simpler than full message brokers for most use cases",
-      "Content-based file validation is more reliable than header-only checks",
-      "Strategy pattern makes local dev to cloud production transitions seamless",
-      "Separating client state stores prevents unnecessary re-renders in complex UIs",
+      "Migrating a backend is more than replacing a language: retain stable product and data contracts while moving business modules into clearer Go boundaries.",
+      "Caching alone does not prevent a stampede. Coalesce concurrent misses, make stale fallback deliberate, and surface cache-write failures so they cannot silently multiply upstream traffic.",
+      "Background work must not mutate data already being returned to clients; give asynchronous enrichment its own copy.",
+      "Session revocation is a lifecycle invariant, not merely a token check. Preserve it across token rotation and concurrent credential changes, and regression-test those boundaries.",
+      "Treat dependency failures according to their meaning: retry transient problems within limits, respect upstream throttling, and distinguish supplier failures from customer authentication failures.",
+      "Normalize marketplace semantics, not just response shapes. Price units, paging capabilities and legacy response formats need explicit handling at the integration boundary.",
+      "Optimize read-heavy views without weakening consistency: maintain derived data in the same transaction as its source and test the resulting query behavior.",
+      "Move slow side effects off the request path only when their retry and failure behavior is explicit. A queue is not a guarantee of delivery.",
+      "Validate uploaded content rather than trusting client-provided metadata; security decisions belong on the server.",
+    ],
+  },
+  {
+    id: "ducking-checkmarking",
+    title: "Ducking Checkmarking",
+    subtitle: "Internal operations · React frontend · Laravel backend",
+    description: "Checkmarking is Ducking’s internal operations platform, separate from the customer-facing member application. My work spans the React interface and Laravel backend that support customer management, procurement, billing, fulfillment and reporting. The public case study focuses on engineering decisions rather than confidential screens, business rules or operational records.",
+    role: "Primary engineer · Fullstack Engineer",
+    duration: "Ongoing",
+    status: "Internal",
+    color: "blue",
+    diagram: {
+      label: "Operations overview",
+      nodes: ["Customer & order management", "Procurement & billing", "Fulfillment & reporting"],
+      caption: "Conceptual illustration of operational domains; not an internal screen or system architecture.",
+    },
+    featuredTech: ["React", "Laravel", "PHP", "MySQL", "Redis"],
+    techStack: {
+      Frontend: [
+        { name: "React", version: "18", category: "Operational interface" },
+        { name: "JavaScript", category: "Language" },
+        { name: "TanStack Query", category: "Server state" },
+        { name: "Vite", category: "Build tool" },
+        { name: "Chart.js", category: "Reporting visualizations" },
+      ],
+      Backend: [
+        { name: "Laravel", version: "11", category: "Application framework" },
+        { name: "PHP", category: "Language" },
+        { name: "MySQL", category: "Relational database" },
+        { name: "Redis", category: "Cache and background processing" },
+      ],
+      "Integrations & quality": [
+        { name: "OAuth 2.0", category: "Authentication" },
+        { name: "S3-compatible storage", category: "Document storage" },
+        { name: "PHPUnit", category: "Regression testing" },
+      ],
+    },
+    features: [
+      { name: "Customer & Lead Management", description: "Internal tools for maintaining customer records, managing leads and coordinating staff workflows.", tags: ["CRM", "operations"] },
+      { name: "Procurement & Order Management", description: "Interfaces and backend workflows supporting order review, purchasing and operational coordination.", tags: ["procurement", "workflow"] },
+      { name: "Billing & Payment Records", description: "Manage billing records and their history alongside payment verification and accounting workflows.", tags: ["billing", "data-integrity"] },
+      { name: "Fulfillment & Reporting", description: "Support fulfillment, refund management and operational reporting across the order lifecycle.", tags: ["fulfillment", "reporting"] },
+      { name: "Document & File Management", description: "Manage business documents and attachments through backend-managed storage.", tags: ["storage", "documents"] },
+    ],
+    challenges: [
+      { title: "Historical Billing Integrity", problem: "Recalculating financial history from mutable order data can make past records inconsistent.", solution: "Use versioned billing snapshots and associate historical records with the relevant version, rather than treating current order values as historical truth." },
+      { title: "Concurrent Operational Changes", problem: "Background processing and staff edits can overlap while a record is being revised.", solution: "Use transactional updates with version checks so outdated work does not overwrite the current state." },
+      { title: "Preview Without Side Effects", problem: "An invoice preview needs the same calculation behavior as issuance without creating a financial record.", solution: "Share the calculation path while separating preview from persistence; test that previews perform no writes." },
+      { title: "Large Historical Records", problem: "Sorting large document snapshots directly can add avoidable database memory pressure.", solution: "Select the relevant record identity before loading its full data, and regression-test large historical records." },
+    ],
+    metrics: {},
+    security: [],
+    architecture: {
+      interface: "React-based internal operational tooling",
+      backend: "Laravel application supporting business workflows",
+      dataIntegrity: "Relational data with transaction boundaries and versioned historical records",
+      quality: "Targeted regression tests for calculation, record history and state transitions",
+      disclosure: "Internal application. Private URLs, source code, screenshots, business rules and operational records are intentionally excluded.",
+    },
+    lessons: [
+      "A billing record is historical evidence, not a live calculation. Preserve the version that was issued rather than rewriting history after a later edit.",
+      "Asynchronous work must carry the version it was based on. Check that version and the current state inside a transaction before accepting its result.",
+      "Keep preview and submission consistent in their calculations, but deliberately different in their side effects; use regression tests to enforce the boundary.",
+      "Optimize large-record queries by separating record selection from payload retrieval; test with representative record sizes rather than only small fixtures.",
+      "Keep operational views consistent after edits: update the affected query state and refresh dependent reports instead of assuming one successful mutation updates every screen.",
+      "Design internal tools around business workflows and data correctness, not just CRUD screens. Keep customer-facing and staff-facing responsibilities explicit.",
     ],
   },
   {

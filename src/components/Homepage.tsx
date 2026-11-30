@@ -49,7 +49,7 @@ export function Homepage() {
         <div className="section-heading"><h2>Selected work</h2><p>Production platforms and independent open-source engineering.</p></div>
         <div ref={workList} className="work-list">
           {projects.map((project, index) => (
-            <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""} ${index > 1 ? "work-compact" : ""}`}>
+            <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""} ${index > 2 ? "work-compact" : ""}`}>
               <div className="work-band">
                 <span>Project {String(index + 1).padStart(2, "0")}</span>
                 <span className="work-status"><span className="status-dot" aria-hidden="true"/>{project.status}</span>
@@ -57,8 +57,8 @@ export function Homepage() {
               <div className="work-visual">
                 {project.coverImage ? <img src={project.coverImage} alt={project.coverImageAlt || project.title} loading="lazy" width={project.coverImageSize?.width} height={project.coverImageSize?.height} /> :
                   <div className="project-diagram">
-                    <div className="diagram-label">{project.id === "ducking-platform" ? "Member & operations architecture" : "Shared content platform"}</div>
-                    {(project.id === "ducking-platform" ? ["Member web & internal dashboard", "Go API + Laravel services", "MySQL · Redis · marketplace APIs"] : ["3 brand domains", "Nginx routing", "WordPress + Elementor"]).map((name, i) => <div key={name} className="diagram-node">{i > 0 && <span aria-hidden="true" className="diagram-connector"/>}{name}</div>)}
+                    <div className="diagram-label">{project.diagram?.label ?? "Shared content platform"}</div>
+                    {(project.diagram?.nodes ?? ["3 brand domains", "Nginx routing", "WordPress + Elementor"]).map((name, i) => <div key={name} className="diagram-node">{i > 0 && <span aria-hidden="true" className="diagram-connector"/>}{name}</div>)}
                   </div>}
               </div>
               <div className="work-copy">
