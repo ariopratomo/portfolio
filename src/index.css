@@ -144,24 +144,22 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .lifecycle-step button:active { transform: translate(2px,2px); box-shadow: none; }
 .lifecycle-arrow { position: absolute; top: 15px; right: -16px; color: var(--signal); pointer-events: none; }
 .lifecycle-track { position: relative; display: grid; justify-items: center; padding-top: 12px; gap: 4px; }
-.lifecycle-track::before { content: ""; position: absolute; top: 16px; left: 50%; width: calc(100% + 16px); height: 1px; background: var(--signal); }
-.lifecycle-step:last-child .lifecycle-track::before { content: none; }
 .lifecycle-dot { position: relative; z-index: 1; width: 8px; height: 8px; border: 1.5px solid var(--signal); background: var(--signal); border-radius: 50%; }
-.lifecycle-runner { position: absolute; top: 0; left: 0; width: 14px; height: 14px; z-index: 2; pointer-events: none; visibility: hidden; }
-.lifecycle-diagram[data-measured="true"] .lifecycle-runner { visibility: visible; }
-.lifecycle[data-running="true"] .lifecycle-runner:not([data-stage="0"]) { transition: transform .48s var(--ease); }
-.lifecycle-runner-dot { display: block; width: 100%; height: 100%; border: 2px solid var(--signal); border-radius: 50%; background: var(--yellow); }
-.lifecycle[data-running="true"] .lifecycle-runner-dot { animation: lifecycle-blink .9s ease-in-out infinite; }
-@keyframes lifecycle-blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .6; transform: scale(1.16); } }
+.lifecycle-rail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 2; pointer-events: none; visibility: hidden; }
+.lifecycle-diagram[data-measured="true"] .lifecycle-rail { visibility: visible; }
+.lifecycle-rail-piece { fill: none; stroke: var(--signal); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.lifecycle-bulge { fill: var(--signal); }
+.lifecycle-runner-dot { fill: var(--yellow); stroke: var(--signal); stroke-width: 1px; }
 .lifecycle-number { font: 700 10px var(--font-mono); line-height: 1; }
 .lifecycle-detail { font-size: 12px; line-height: 1.5; color: #31351e; margin-top: 10px; min-height: 3em; }
 .lifecycle-detail strong { color: var(--signal); }
 @container (max-width: 420px) {
-  .lifecycle-steps { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 12px; }
+  .lifecycle-steps { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 19px; }
   .lifecycle-step { grid-column: span 2; }
-  .lifecycle-step:nth-child(3) .lifecycle-arrow, .lifecycle-step:nth-child(3) .lifecycle-track::before { display: none; }
-  .lifecycle-step:nth-child(4) { grid-column: 2 / span 2; }
-  .lifecycle-step:nth-child(5) { grid-column: 4 / span 2; }
+  .lifecycle-step:nth-child(3) .lifecycle-arrow { display: none; }
+  .lifecycle-step:nth-child(4) { grid-column: 4 / span 2; grid-row: 2; }
+  .lifecycle-step:nth-child(4) .lifecycle-arrow { left: -16px; right: auto; transform: rotate(180deg); }
+  .lifecycle-step:nth-child(5) { grid-column: 2 / span 2; grid-row: 2; }
   .lifecycle-step button { font-size: 11px; }
   .lifecycle-detail { min-height: 4.5em; }
 }
