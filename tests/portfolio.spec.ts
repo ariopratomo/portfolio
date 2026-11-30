@@ -373,13 +373,19 @@ test("lifecycle signal traverses the stages, pulses, marches the border and paus
   await page.goto("/");
   const lifecycle = page.getByRole("region", { name: "Engineering lifecycle" });
   await lifecycle.scrollIntoViewIfNeeded();
+  await lifecycle.getByRole("button", { name: "Design", exact: true }).click();
+  await lifecycle.getByRole("button", { name: "Play lifecycle animation" }).click();
   const runner = lifecycle.locator(".lifecycle-runner");
   const signal = lifecycle.locator(".lifecycle-runner-dot");
   await expect(lifecycle).toHaveAttribute("data-running", "true");
-  await expect(signal).toHaveCSS("animation-name", "lifecycle-blink");
+  await expect(runner).toHaveAttribute("data-phase", "dwell");
+  await expect(lifecycle.locator(".lifecycle-bulge")).toHaveAttribute("d", /^M /);
   await expect(lifecycle.locator("button[aria-pressed=true] .lifecycle-outline rect")).toHaveCSS("animation-name", "lifecycle-march");
   for (const [index, stage] of ["Build", "Secure", "Deploy", "Operate", "Design"].entries()) {
-    await expect(runner).toHaveAttribute("data-stage", String((index + 1) % 5), { timeout: 3500 });
+    await expect(runner).toHaveAttribute("data-phase", "travel", { timeout: 4000 });
+    // Still on the previous stage during transit; only activate when the signal arrives.
+    await expect(runner).toHaveAttribute("data-stage", String(index));
+    await expect(runner).toHaveAttribute("data-stage", String((index + 1) % 5), { timeout: 4500 });
     await expect(lifecycle.getByRole("button", { name: stage, exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(lifecycle.locator(".lifecycle-detail")).toContainText(stage + ":");
     // The moving signal arrives over the matching rail dot after the travel transition.
@@ -397,7 +403,7 @@ test("lifecycle signal traverses the stages, pulses, marches the border and paus
   await expect(runner).toHaveAttribute("data-stage", "2");
   await expect(signal).toHaveCSS("animation-name", "none");
   await lifecycle.getByRole("button", { name: "Play lifecycle animation" }).click();
-  await expect(runner).toHaveAttribute("data-stage", "3", { timeout: 3500 });
+  await expect(runner).toHaveAttribute("data-stage", "3", { timeout: 5000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(lifecycle).toHaveAttribute("data-running", "false");
   await expect(signal).toHaveCSS("animation-name", "none");

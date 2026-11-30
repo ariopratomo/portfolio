@@ -9,8 +9,131 @@ const stages = [
   { label: "Operate", detail: "Monitor production, resolve incidents and feed lessons back into design." },
 ] as const;
 
-const STEP_DURATION = 2000;
+const PULSE_DURATION = 480;
+const DWELL_DURATION = PULSE_DURATION * 3;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+type Point = { x: number; y: number };
+type Rail = {
+  points: Point[];
+  stops: number[];
+  length: number;
+  runner: SVGGElement;
+  dot: SVGCircleElement;
+  bulge: SVGPathElement;
+};
+type Clock = { stage: number; elapsed: number };
+
+function roundedRoute(points: Point[]) {
+  const start = points[0];
+  let d = `M ${start.x} ${start.y}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [before, at, after] = [points[i - 1], points[i], points[i + 1]];
+    const incoming = Math.hypot(at.x - before.x, at.y - before.y);
+    const outgoing = Math.hypot(after.x - at.x, after.y - at.y);
+    const radius = Math.min(9, incoming / 2, outgoing / 2);
+    if (!radius) continue;
+    const entry = { x: at.x + (before.x - at.x) * radius / incoming, y: at.y + (before.y - at.y) * radius / incoming };
+    const exit = { x: at.x + (after.x - at.x) * radius / outgoing, y: at.y + (after.y - at.y) * radius / outgoing };
+    d += ` L ${entry.x} ${entry.y} Q ${at.x} ${at.y} ${exit.x} ${exit.y}`;
+  }
+  const end = points[points.length - 1];
+  return d + ` L ${end.x} ${end.y}`;
+}
+
+function measureRail(element: HTMLDivElement): Rail {
+  const bounds = element.getBoundingClientRect();
+  const anchors = Array.from(element.querySelectorAll<HTMLElement>(".lifecycle-dot"), dot => {
+    const rect = dot.getBoundingClientRect();
+    return { x: rect.left - bounds.left + rect.width / 2, y: rect.top - bounds.top + rect.height / 2 };
+  });
+  const paths = Array.from(element.querySelectorAll<SVGPathElement>(".lifecycle-rail-piece"));
+  const stops = [0];
+  const lengths = paths.map((path, i) => {
+    const a = anchors[i], b = anchors[i + 1];
+    // On narrow screens the pipe winds around, rather than through, the second row.
+    const route = Math.abs(a.y - b.y) < 2 ? [a, b] : [
+      a, { x: bounds.width - 9, y: a.y },
+      { x: bounds.width - 9, y: a.y + 30 }, { x: 9, y: a.y + 30 },
+      { x: 9, y: b.y }, b,
+    ];
+    path.setAttribute("d", roundedRoute(route));
+    const length = path.getTotalLength();
+    stops.push(stops[i] + length);
+    return length;
+  });
+  const length = stops[stops.length - 1];
+  // Cache arc-length samples only when the layout changes, not on every frame.
+  const count = Math.max(1, Math.ceil(length / 1.5));
+  const points = Array.from({ length: count + 1 }, (_, i) => {
+    const distance = length * i / count;
+    const end = stops.findIndex((stop, j) => j > 0 && stop >= distance);
+    const index = end === -1 ? paths.length - 1 : end - 1;
+    const point = paths[index].getPointAtLength(Math.min(lengths[index], Math.max(0, distance - stops[index])));
+    return { x: point.x, y: point.y };
+  });
+  return {
+    points, stops, length,
+    runner: element.querySelector<SVGGElement>(".lifecycle-runner")!,
+    dot: element.querySelector<SVGCircleElement>(".lifecycle-runner-dot")!,
+    bulge: element.querySelector<SVGPathElement>(".lifecycle-bulge")!,
+  };
+}
+
+function pointAt(rail: Rail, distance: number): Point {
+  if (rail.length <= 0) return rail.points[0];
+  const index = Math.max(0, Math.min(rail.points.length - 1, distance / rail.length * (rail.points.length - 1)));
+  const a = rail.points[Math.floor(index)], b = rail.points[Math.ceil(index)];
+  const t = index % 1;
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
+
+function travelDuration(rail: Rail, stage: number) {
+  const next = (stage + 1) % stages.length;
+  const distance = Math.abs(rail.stops[next] - rail.stops[stage]);
+  return Math.max(820, Math.min(1850, distance * 6));
+}
+
+function paintRail(rail: Rail, clock: Clock) {
+  const { stage, elapsed } = clock;
+  const phase = elapsed < DWELL_DURATION ? "dwell" : "travel";
+  const next = (stage + 1) % stages.length;
+  const progress = Math.min(1, Math.max(0, (elapsed - DWELL_DURATION) / travelDuration(rail, stage)));
+  const eased = progress * progress * (3 - 2 * progress);
+  const position = rail.stops[stage] + (rail.stops[next] - rail.stops[stage]) * eased;
+  const p = pointAt(rail, position);
+  const pulse = phase === "dwell" ? Math.sin(Math.PI * elapsed / PULSE_DURATION) ** 2 : 0;
+  rail.runner.setAttribute("transform", `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
+  rail.runner.dataset.phase = phase;
+  rail.dot.setAttribute("opacity", (1 - .65 * pulse).toFixed(3));
+
+  // A compact, tapered envelope around the moving point. The rest of the pipe
+  // never changes width, and the envelope follows bends using the same rail.
+  const halfLength = 21;
+  const left: Point[] = [], right: Point[] = [];
+  for (let i = 0; i <= 20; i++) {
+    const offset = (i / 20 * 2 - 1) * halfLength;
+    const d = position + offset;
+    const center = pointAt(rail, d);
+    const before = pointAt(rail, d - 1.5), after = pointAt(rail, d + 1.5);
+    let dx = after.x - before.x, dy = after.y - before.y;
+    if (Math.hypot(dx, dy) < .01) {
+      const a = pointAt(rail, Math.max(0, Math.min(rail.length, d)) - 1.5);
+      const b = pointAt(rail, Math.max(0, Math.min(rail.length, d)) + 1.5);
+      dx = b.x - a.x; dy = b.y - a.y;
+    }
+    const magnitude = Math.hypot(dx, dy) || 1;
+    // Extend the tangent at endpoints so the bulge still surrounds the first/last dot.
+    const extension = d - Math.max(0, Math.min(rail.length, d));
+    const x = center.x + dx / magnitude * extension, y = center.y + dy / magnitude * extension;
+    const width = 1.25 + 6.5 * Math.cos(offset / halfLength * Math.PI / 2) ** 2;
+    const nx = -dy / magnitude * width, ny = dx / magnitude * width;
+    left.push({ x: x + nx, y: y + ny });
+    right.push({ x: x - nx, y: y - ny });
+  }
+  const outline = [...left, ...right.reverse()];
+  rail.bulge.setAttribute("d", "M " + outline.map(({ x, y }) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(" L ") + " Z");
+}
 
 export function EngineeringLifecycle() {
   const [selected, setSelected] = useState(0);
@@ -20,6 +143,8 @@ export function EngineeringLifecycle() {
   const [inView, setInView] = useState(false);
   const section = useRef<HTMLElement>(null);
   const diagram = useRef<HTMLDivElement>(null);
+  const rail = useRef<Rail | null>(null);
+  const clock = useRef<Clock>({ stage: 0, elapsed: 0 });
   const running = playing && !reducedMotion && pageVisible && inView;
 
   useEffect(() => {
@@ -39,34 +164,55 @@ export function EngineeringLifecycle() {
 
   useEffect(() => {
     if (!running) return;
-    const interval = window.setInterval(() => setSelected(current => (current + 1) % stages.length), STEP_DURATION);
-    return () => window.clearInterval(interval);
+    let frame = 0;
+    let previous: number | null = null;
+    const tick = (now: number) => {
+      if (rail.current) {
+        if (previous !== null) clock.current.elapsed += Math.min(64, now - previous);
+        if (clock.current.elapsed >= DWELL_DURATION + travelDuration(rail.current, clock.current.stage)) {
+          clock.current = { stage: (clock.current.stage + 1) % stages.length, elapsed: 0 };
+          setSelected(clock.current.stage);
+        }
+        paintRail(rail.current, clock.current);
+      }
+      previous = now;
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
   }, [running]);
 
   useLayoutEffect(() => {
     const element = diagram.current;
     if (!element) return;
-    const dots = Array.from(element.querySelectorAll<HTMLElement>(".lifecycle-dot"));
     const measure = () => {
-      const bounds = element.getBoundingClientRect();
-      dots.forEach((dot, index) => {
-        const point = dot.getBoundingClientRect();
-        element.style.setProperty(`--stage-x-${index}`, `${point.left - bounds.left + point.width / 2}px`);
-        element.style.setProperty(`--stage-y-${index}`, `${point.top - bounds.top + point.height / 2}px`);
-      });
+      rail.current = measureRail(element);
+      paintRail(rail.current, clock.current);
       element.dataset.measured = "true";
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     element.querySelectorAll(".lifecycle-step").forEach(step => observer.observe(step));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      rail.current = null;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!reducedMotion) return;
+    clock.current.elapsed = 0;
+    if (rail.current) paintRail(rail.current, clock.current);
+  }, [reducedMotion]);
 
   function selectStage(index: number) {
     setPlaying(false);
     setSelected(index);
+    clock.current = { stage: index, elapsed: 0 };
+    if (rail.current) paintRail(rail.current, clock.current);
   }
+
 
   return (
     <section ref={section} className="lifecycle" aria-label="Engineering lifecycle" data-running={running}>
@@ -109,14 +255,13 @@ export function EngineeringLifecycle() {
             </li>
           ))}
         </ol>
-        <span
-          className="lifecycle-runner"
-          data-stage={selected}
-          aria-hidden="true"
-          style={{ transform: `translate(var(--stage-x-${selected}, 0px), var(--stage-y-${selected}, 0px)) translate(-50%, -50%)` }}
-        >
-          <span className="lifecycle-runner-dot" />
-        </span>
+        <svg className="lifecycle-rail" aria-hidden="true">
+          {stages.slice(1).map(stage => <path key={stage.label} className="lifecycle-rail-piece" />)}
+          <path className="lifecycle-bulge" />
+          <g className="lifecycle-runner" data-stage={selected}>
+            <circle className="lifecycle-runner-dot" r="4.7" />
+          </g>
+        </svg>
       </div>
       <p className="lifecycle-detail" aria-live={playing && !reducedMotion ? "off" : "polite"} aria-atomic="true">
         <strong>{stages[selected].label}:</strong> {stages[selected].detail}
