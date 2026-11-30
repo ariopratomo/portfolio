@@ -64,21 +64,27 @@ test("Checkmarking is a separate internal case study with safe public content", 
   await expect(work.nth(1).getByRole("heading", { name: "Ducking Checkmarking" })).toBeVisible();
   await expect(work.nth(1).locator(".work-status")).toHaveText("Internal");
   await expect(work.nth(1).getByText("Operations overview")).toBeVisible();
-  await expect(work.nth(1).locator(".work-stack")).toContainText("Laravel");
+  await expect(work.nth(1).locator(".work-stack")).toHaveCount(0);
+  await expect(work.nth(1)).not.toContainText(/React|Laravel|MySQL|Redis|PHP|TanStack|Chart\.js/);
   await expect(work.nth(1).locator(".work-actions a")).toHaveCount(1);
   await work.nth(1).getByRole("link", { name: "Read Ducking Checkmarking case study" }).click();
   await expect(page).toHaveURL(/project=ducking-checkmarking/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ducking Checkmarking");
   await expect(page.locator(".case-image-caption")).toContainText("Conceptual illustration");
   await expect(page.locator(".case-intro img, .case-intro a[target='_blank']")).toHaveCount(0);
-  await page.getByRole("button", { name: "Backend", exact: true }).click();
-  await expect(page.locator("#tech-stack").getByText("Laravel", { exact: false })).toBeVisible();
+  await expect(page.locator("#tech-stack")).toHaveCount(0);
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Stack", exact: true })).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/React|Laravel|MySQL|Redis|PHP|TanStack|Chart\.js/);
+  await page.getByRole("button", { name: "Command palette" }).click();
+  await expect(page.getByRole("button", { name: "Go to Tech Stack" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect(page.locator("#challenges summary").filter({ hasText: "Historical Billing Integrity" })).toBeVisible();
   await expect(page.locator("#architecture")).toContainText("historical evidence");
   await expect(page.locator("#architecture")).toContainText("refresh dependent reports");
   await expect(page.getByRole("heading", { name: "Security Measures" })).toHaveCount(0);
   await page.goto("/?view=cv");
   await expect(page.getByRole("heading", { name: "Ducking Checkmarking" })).toBeVisible();
+  await expect(page.locator(".cv-project").filter({ has: page.getByRole("heading", { name: "Ducking Checkmarking" }) })).not.toContainText(/React|Laravel|MySQL|Redis|PHP|TanStack|Chart\.js/);
 });
 
 test("marketplace integration has its own privacy-safe engineering case study", async ({ page }) => {
@@ -91,6 +97,8 @@ test("marketplace integration has its own privacy-safe engineering case study", 
   await expect(page).toHaveURL(/project=ducking-marketplace-integration/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ducking Marketplace Integration");
   await expect(page.locator(".case-image-caption")).toContainText("Conceptual service boundary");
+  await expect(page.locator(".case-diagram")).toContainText("Member backend");
+  await expect(page.locator("#architecture")).toContainText("The member backend consumes the dedicated service");
   await expect(page.locator(".case-intro img, .case-intro a[target='_blank']")).toHaveCount(0);
   await expect(page.locator("#tech-stack").getByText("Go", { exact: true })).toBeVisible();
   await expect(page.locator("#tech-stack").getByText("SQLite", { exact: true })).toBeVisible();
@@ -244,5 +252,7 @@ test("LinkedIn-aligned profile, completed education and certification validity",
   expect(data.experiences[0].role).toBe("Fullstack Engineer");
   expect(data.openSource[0].bullets.join(" ")).toContain("AI-assisted development");
   expect(data.projects.find((p: { name: string }) => p.name === "Ducking Marketplace Integration")).toMatchObject({ name: "Ducking Marketplace Integration" });
-  expect(data.projects.find((p: { name: string }) => p.name === "Ducking Checkmarking")).toMatchObject({ name: "Ducking Checkmarking", bullets: expect.arrayContaining([expect.stringContaining("Internal operations")]) });
+  const internalProject = data.projects.find((p: { name: string }) => p.name === "Ducking Checkmarking");
+  expect(internalProject).toMatchObject({ name: "Ducking Checkmarking", bullets: expect.arrayContaining([expect.stringContaining("Internal operations")]) });
+  expect(JSON.stringify(internalProject)).not.toMatch(/React|Laravel|MySQL|Redis|PHP|TanStack|Chart\.js/);
 });

@@ -13,13 +13,14 @@ const projectLinks = [
   { label: "Stack", href: "#tech-stack" }, { label: "Features", href: "#features" },
   { label: "Challenges", href: "#challenges" }, { label: "Architecture", href: "#architecture" },
 ];
+const projectLinksWithoutStack = projectLinks.filter(link => link.href !== "#tech-stack");
 const resumeLinks = [{ label: "Editor", href: "#resume-form" }, { label: "Preview", href: "#resume-preview" }];
 const noLinks: typeof homeLinks = [];
 
-export function Navbar({ page, theme, onToggleTheme }: { page: Page["type"]; theme: Theme; onToggleTheme: () => void }) {
+export function Navbar({ page, theme, onToggleTheme }: { page: Page; theme: Theme; onToggleTheme: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
-  const links = page === "project" ? projectLinks : page === "resume-builder" ? resumeLinks : page === "cv" ? noLinks : homeLinks;
+  const links = page.type === "project" ? (Object.keys(page.project.techStack).length ? projectLinks : projectLinksWithoutStack) : page.type === "resume-builder" ? resumeLinks : page.type === "cv" ? noLinks : homeLinks;
 
   useEffect(() => {
     if (!links.length) return;
@@ -65,8 +66,8 @@ export function Navbar({ page, theme, onToggleTheme }: { page: Page["type"]; the
       </a>
       <div id="nav-links" className={`nav-links ${mobileOpen ? "open" : ""}`} onKeyDown={e => { if (e.key === "Escape") setMobileOpen(false); }}>
         {links.map(link => <a key={link.href} href={link.href} aria-current={activeSection === link.href ? "location" : undefined} onClick={() => { setActiveSection(link.href); setMobileOpen(false); }}>{link.label}</a>)}
-        <a className="nav-tool" href="?view=cv" aria-current={page === "cv" ? "page" : undefined}>Résumé</a>
-        <a href="?view=resume" aria-current={page === "resume-builder" ? "page" : undefined}>Builder</a>
+        <a className="nav-tool" href="?view=cv" aria-current={page.type === "cv" ? "page" : undefined}>Résumé</a>
+        <a href="?view=resume" aria-current={page.type === "resume-builder" ? "page" : undefined}>Builder</a>
       </div>
       <div className="nav-controls">
         <button className="theme-toggle" type="button" aria-label="Dark mode" aria-pressed={theme === "dark"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={onToggleTheme}>

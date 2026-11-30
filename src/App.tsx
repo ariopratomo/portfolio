@@ -40,12 +40,12 @@ function App() {
   return (
     <div className="min-h-screen font-sans app-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar page={page.type} theme={theme} onToggleTheme={() => setTheme(current => current === "light" ? "dark" : "light")} />
+      <Navbar page={page} theme={theme} onToggleTheme={() => setTheme(current => current === "light" ? "dark" : "light")} />
       <main id="main-content" tabIndex={-1}>
         {page.type === "home" && <Homepage />}
         {page.type === "project" && <>
           <Hero project={page.project} />
-          <TechStack techStack={page.project.techStack} />
+          {Object.keys(page.project.techStack).length > 0 && <TechStack techStack={page.project.techStack} />}
           <Features features={page.project.features} />
           <Challenges challenges={page.project.challenges} />
           <Architecture metrics={page.project.metrics} architecture={page.project.architecture} security={page.project.security} lessons={page.project.lessons} />
