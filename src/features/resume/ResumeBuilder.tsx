@@ -1403,7 +1403,7 @@ function StyledPreview({ data, order, template }: { data: ResumeData; order: Sec
   };
 
   return (
-    <div className={palette.container}>
+    <div className={`resume-document ${palette.container}`}>
       <div>
         <h3 className={palette.headerName}>{data.name || "Your Name"}</h3>
         <p className={palette.headerRole}>{data.title || "Role"}</p>

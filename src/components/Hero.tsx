@@ -10,6 +10,12 @@ export function Hero({ project }: { project: Project }) {
     </div>
     <p className="lead-text">{project.description.replace(/\*\*/g, "")}</p>
     <div className="action-row">{project.links?.map(link => <a key={link.url} className="action secondary" href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <ArrowUpRight size={17}/></a>)}</div>
-    {project.coverImage && <figure><img className="case-image" src={project.coverImage} alt={project.coverImageAlt || project.title} width={project.coverImageSize?.width} height={project.coverImageSize?.height} />{project.coverImageCaption && <figcaption className="case-image-caption">{project.coverImageCaption}</figcaption>}</figure>}
+    {project.coverImage && <figure className="case-cover"><img className="case-image" src={project.coverImage} alt={project.coverImageAlt || project.title} width={project.coverImageSize?.width} height={project.coverImageSize?.height} />{project.coverImageCaption && <figcaption className="case-image-caption">{project.coverImageCaption}</figcaption>}</figure>}
+    {project.gallery?.length ? <div className="case-gallery" aria-label="Additional interface previews">
+      {project.gallery.map(image => <figure key={image.src}>
+        <a href={image.src} target="_blank" rel="noopener noreferrer" aria-label={`Open ${image.caption} image`}><img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" /></a>
+        <figcaption>{image.caption}</figcaption>
+      </figure>)}
+    </div> : null}
   </section>;
 }

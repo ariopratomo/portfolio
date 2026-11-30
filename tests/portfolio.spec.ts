@@ -37,18 +37,42 @@ test("Ducking combines the member frontend and backend in one featured case stud
   await expect(ducking).toContainText("React member frontend");
   await expect(ducking.locator(".work-stack")).toContainText("React 19");
   await expect(ducking.locator(".work-stack")).toContainText("Go");
-  const cover = ducking.getByRole("img", { name: "Public sign-in screen of the Ducking member web application" });
+  const cover = ducking.getByRole("img", { name: /Ducking member product search/ });
   await expect(cover).toBeVisible();
-  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1363);
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1050);
   await ducking.getByRole("link", { name: "Read Ducking Platform case study" }).click();
   await expect(page).toHaveURL(/project=ducking-platform/);
   await expect(page.getByRole("heading", { name: "Ducking Platform", level: 1 })).toBeVisible();
-  await expect(page.locator("figcaption")).toContainText("public sign-in screen");
+  await expect(page.locator(".case-image-caption")).toContainText("product discovery");
+  await expect(page.getByRole("img", { name: /Public sign-in screen/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Live Tracking widget/ })).toBeVisible();
   await page.getByRole("button", { name: "Frontend State" }).click();
   await expect(page.locator("#tech-stack").getByText("Zustand", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Backend Core" }).click();
   await expect(page.locator("#tech-stack").getByText("Go", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Grouped Cart System" })).toBeVisible();
+});
+
+test("light and dark themes persist, active navigation follows the section, and motion is accessible", async ({ page }) => {
+  await page.goto("/");
+  const theme = page.getByRole("button", { name: "Dark mode" });
+  await expect(theme).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".focus-entry strong").first()).toHaveCSS("color", "rgb(27, 27, 23)");
+  await theme.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(theme).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".focus-entry strong").first()).toHaveCSS("color", "rgb(246, 243, 229)");
+  await page.reload();
+  await expect(theme).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Work", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Work", exact: true })).toHaveAttribute("aria-current", "location");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".intro")).toHaveCSS("animation-name", "none");
+  await theme.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".brand-mark")).toHaveAttribute("src", "/favicon.svg");
+  expect(await page.locator("body").evaluate(el => getComputedStyle(el).cursor)).toContain("cursor-default.svg");
 });
 
 test("mobile navigation and all views fit without horizontal overflow", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { profile } from "./data/portfolio";
 import { Navbar } from "./components/Navbar";
 import { Homepage } from "./components/Homepage";
@@ -10,6 +10,7 @@ import { Architecture } from "./components/Architecture";
 import { Footer } from "./components/Footer";
 import { QuickTools } from "./components/QuickTools";
 import { PublicResume } from "./components/PublicResume";
+import { readTheme, themeStorageKey } from "./theme";
 import { readPage, type Page } from "./navigation";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
@@ -19,6 +20,12 @@ const ResumeBuilder = lazy(() => import("./features/resume/ResumeBuilder").then(
 
 function App() {
   const [page] = useState<Page>(() => readPage(window.location.search));
+  const [theme, setTheme] = useState(readTheme);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1d1d19" : "#fbf7eb");
+    try { localStorage.setItem(themeStorageKey, theme); } catch { /* Theme remains available for this session. */ }
+  }, [theme]);
   useEffect(() => {
     document.title = page.type === "project" ? `${page.project.title} | ${profile.name}` :
       page.type === "resume-builder" ? "Resume Builder | Ario Pratomo" :
@@ -33,7 +40,7 @@ function App() {
   return (
     <div className="min-h-screen font-sans app-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar page={page.type} />
+      <Navbar page={page.type} theme={theme} onToggleTheme={() => setTheme(current => current === "light" ? "dark" : "light")} />
       <main id="main-content" tabIndex={-1}>
         {page.type === "home" && <Homepage />}
         {page.type === "project" && <>
