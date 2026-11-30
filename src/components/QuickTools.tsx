@@ -3,7 +3,7 @@ import { Check, Clipboard, Command, Link2, Search, Share, X } from "lucide-react
 import type { Page } from "../navigation";
 import { profile } from "../data/portfolio";
 
-const homeSections = ["About", "Experience", "Projects", "Skills", "Education", "Certifications", "Contact"];
+const homeSections = ["About", "Experience", "Operations", "Projects", "Skills", "Education", "Certifications", "Contact"];
 const projectSections = ["Features", "Challenges", "Architecture"];
 const builderSections = ["Resume Form", "Resume Preview"];
 const sectionId = (label: string) => label.toLowerCase().replaceAll(" ", "-");

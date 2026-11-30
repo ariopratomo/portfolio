@@ -175,6 +175,13 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .detail-list { color: var(--muted); font-size: 14px; line-height: 1.65; list-style: square; padding-left: 19px; }
 .detail-list li { padding-left: 3px; margin-top: 10px; }
 .detail-list li::marker { color: var(--ink); }
+.operations-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-right: 3px; }
+.operations-card { border: var(--edge); box-shadow: 3px 3px var(--shadow); background: var(--surface); padding: 20px; min-width: 0; }
+.operations-card h3 { font-size: 19px; font-weight: 800; line-height: 1.25; margin: 8px 0 10px; }
+.operations-card p, .operations-note { color: var(--muted); font-size: 14px; line-height: 1.65; }
+.operations-note { margin-top: 19px; }
+@media (max-width: 900px) { .operations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .operations-grid { grid-template-columns: minmax(0, 1fr); } }
 .development-workflow { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
 .development-workflow h3 { color: var(--ink); font-size: 19px; font-weight: 800; margin-bottom: 10px; }
 .development-workflow p + p { margin-top: 12px; }

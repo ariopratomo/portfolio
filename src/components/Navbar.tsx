@@ -6,6 +6,7 @@ import type { Theme } from "../theme";
 const homeLinks = [
   { label: "Work", href: "#projects" },
   { label: "Experience", href: "#experience" },
+  { label: "Operations", href: "#operations" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
