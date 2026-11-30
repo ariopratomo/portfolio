@@ -410,8 +410,11 @@ export const projects: Project[] = [
     featuredTech: ["React", "Laravel", "PHP", "MySQL", "Redis"],
     techStack: {
       Frontend: [
-        { name: "React", category: "Operational interface" },
+        { name: "React", version: "18", category: "Operational interface" },
         { name: "JavaScript", category: "Language" },
+        { name: "TanStack Query", category: "Server state" },
+        { name: "Vite", category: "Build tool" },
+        { name: "Chart.js", category: "Reporting visualizations" },
       ],
       Backend: [
         { name: "Laravel", version: "11", category: "Application framework" },
@@ -452,6 +455,7 @@ export const projects: Project[] = [
       "Asynchronous work must carry the version it was based on. Check that version and the current state inside a transaction before accepting its result.",
       "Keep preview and submission consistent in their calculations, but deliberately different in their side effects; use regression tests to enforce the boundary.",
       "Optimize large-record queries by separating record selection from payload retrieval; test with representative record sizes rather than only small fixtures.",
+      "Keep operational views consistent after edits: update the affected query state and refresh dependent reports instead of assuming one successful mutation updates every screen.",
       "Design internal tools around business workflows and data correctness, not just CRUD screens. Keep customer-facing and staff-facing responsibilities explicit.",
     ],
   },

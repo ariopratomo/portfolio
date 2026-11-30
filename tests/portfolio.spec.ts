@@ -75,6 +75,7 @@ test("Checkmarking is a separate internal case study with safe public content", 
   await expect(page.locator("#tech-stack").getByText("Laravel", { exact: false })).toBeVisible();
   await expect(page.locator("#challenges summary").filter({ hasText: "Historical Billing Integrity" })).toBeVisible();
   await expect(page.locator("#architecture")).toContainText("historical evidence");
+  await expect(page.locator("#architecture")).toContainText("refresh dependent reports");
   await expect(page.getByRole("heading", { name: "Security Measures" })).toHaveCount(0);
   await page.goto("/?view=cv");
   await expect(page.getByRole("heading", { name: "Ducking Checkmarking" })).toBeVisible();
