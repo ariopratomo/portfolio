@@ -175,6 +175,9 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .detail-list { color: var(--muted); font-size: 14px; line-height: 1.65; list-style: square; padding-left: 19px; }
 .detail-list li { padding-left: 3px; margin-top: 10px; }
 .detail-list li::marker { color: var(--ink); }
+.development-workflow { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+.development-workflow h3 { color: var(--ink); font-size: 19px; font-weight: 800; margin-bottom: 10px; }
+.development-workflow p + p { margin-top: 12px; }
 .skills-list > div { display: grid; grid-template-columns: 170px 1fr; padding: 16px 0; gap: 20px; border-top: 1px solid var(--line); }
 .skills-list dt { font-weight: 800; }
 .skills-list dd { color: var(--muted); font-size: 15px; line-height: 1.65; }

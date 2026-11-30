@@ -145,6 +145,24 @@ test("mobile navigation and all views fit without horizontal overflow", async ({
   }
 });
 
+test("AI-assisted development is described as an engineering workflow", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".intro-role")).not.toContainText(/AI/);
+  await expect(page.locator("#about")).toContainText("I incorporate AI coding agents into my development workflow");
+  const workflow = page.locator(".development-workflow");
+  await expect(workflow.getByRole("heading", { name: "How I work" })).toBeVisible();
+  await expect(workflow).toContainText("Coding agents handle much of the implementation");
+  await expect(workflow).toContainText("retaining responsibility for technical decisions");
+  await expect(page.locator("#skills")).toContainText("AI-Assisted Development");
+  await page.goto("/?view=cv");
+  await expect(page.locator(".public-cv")).toContainText("I incorporate AI coding agents into my development workflow");
+  await expect(page.locator(".public-cv")).toContainText("AI-Assisted Development");
+  await expect(page.locator(".public-cv")).not.toContainText("Coding agents handle much of the implementation");
+  await page.goto("/?view=resume");
+  await page.getByRole("button", { name: "Load Ario’s résumé" }).click();
+  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(/I incorporate AI coding agents into my development workflow/);
+});
+
 test("public CV is factual and printable", async ({ page }) => {
   await page.goto("/?view=cv");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ario Pratomo");

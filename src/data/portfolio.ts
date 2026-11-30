@@ -86,6 +86,7 @@ export interface Profile {
   title: string;
   tagline: string;
   about: string;
+  developmentWorkflow: string[];
   location: string;
   email: string;
   github: string;
@@ -101,7 +102,11 @@ export const profile: Profile = {
   title: "Software Engineer | Go, Laravel & React | Backend Architecture, APIs & Application Security",
   tagline: "I build production software from scratch and own its technical direction, from architecture and APIs to deployment and support.",
   about:
-    "I’m a software engineer in Jakarta with over six years of experience building and operating production applications. I built Ducking ID’s cross-border e-commerce platform from scratch and take primary responsibility for its technical direction within a small engineering team. My core focus is Go and Laravel backend engineering, supported by React, relational databases, third-party APIs and cloud infrastructure. I migrated the customer-facing backend from Laravel to Go, maintain separate internal operations tooling, and integrate Taobao and 1688 through a dedicated service consumed by the member backend. I also remediate reported vulnerabilities and improve secure application workflows. Outside work, I develop Panggung Studio, an open-source Android broadcasting studio. I’m open to software engineering opportunities involving reliable backend systems, product development and technical ownership.",
+    "I’m a software engineer in Jakarta with over six years of experience building and operating production applications. I built Ducking ID’s cross-border e-commerce platform from scratch and take primary responsibility for its technical direction within a small engineering team. My core focus is Go and Laravel backend engineering, supported by React, relational databases, third-party APIs and cloud infrastructure. I migrated the customer-facing backend from Laravel to Go, maintain separate internal operations tooling, and integrate Taobao and 1688 through a dedicated service consumed by the member backend. I incorporate AI coding agents into my development workflow, with a focus on technical design, implementation oversight, code review, testing, and debugging. I also remediate reported vulnerabilities and improve secure application workflows. Outside work, I develop Panggung Studio, an open-source Android broadcasting studio. I’m open to software engineering opportunities involving reliable backend systems, product development and technical ownership.",
+  developmentWorkflow: [
+    "I start with the business problem, define requirements and acceptance criteria, and decide how a change fits the existing system. Coding agents handle much of the implementation, from exploring codebases and breaking down tasks to writing code, generating tests, debugging failures and drafting documentation.",
+    "I review the resulting changes against the intended behavior and architecture, run relevant checks, investigate regressions, and revise the approach when needed. I use AI to speed up execution while retaining responsibility for technical decisions, security, maintainability and production readiness.",
+  ],
   location: "Jakarta, Indonesia",
   email: "ariopratomo123@gmail.com",
   github: "https://github.com/ariopratomo",
@@ -112,6 +117,7 @@ export const profile: Profile = {
     Infrastructure: ["CI/CD", "GitHub Actions", "Linux System Administration", "Cloud Computing", "DigitalOcean Spaces (S3)", "Docker", "Traefik"],
     Security: ["Application Security", "API Security", "Cybersecurity", "Vulnerability Remediation", "JWT", "bcrypt", "Rate Limiting", "reCAPTCHA", "ClamAV"],
     Practices: ["Software Development", "Web Development", "System Design", "Git", "GitHub", "API Documentation"],
+    "Development workflow": ["AI-Assisted Development", "Coding Agent Orchestration", "Requirements and Technical Planning", "Code Review", "Testing and Debugging", "Generated Code Validation"],
     "Open-source development": ["Rust", "Android", "Jetpack Compose", "libobs", "OpenGL ES", "MediaCodec"],
   },
   certifications: [

@@ -87,7 +87,13 @@ export function Homepage() {
 
       <section id="about" className="portfolio-section split-section">
         <div className="section-heading"><h2>About me</h2><p>How I approach engineering.</p></div>
-        <p className="lead-text">{profile.about}</p>
+        <div className="about-copy">
+          <p className="lead-text">{profile.about}</p>
+          <div className="development-workflow">
+            <h3>How I work</h3>
+            {profile.developmentWorkflow.map(paragraph => <p className="lead-text" key={paragraph}>{paragraph}</p>)}
+          </div>
+        </div>
       </section>
       <section id="skills" className="portfolio-section">
         <div className="section-heading"><h2>Technical toolkit</h2><p>Technologies and practices across production and independent projects.</p></div>
