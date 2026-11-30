@@ -41,6 +41,7 @@ export function Homepage() {
           <div className="availability"><span /> Production engineering · 6+ years</div>
           <div className="focus-entry"><span>Currently</span><strong>{profile.experience[0].role}</strong><p>{profile.experience[0].company} · {profile.experience[0].period}</p></div>
           <div className="focus-entry"><span>Core stack</span><strong>Go · Laravel · React</strong><p>Backend architecture, REST APIs, security</p></div>
+          <div className="focus-entry"><span>Production operations</span><strong>DevOps & reliability</strong><p>CI/CD, Linux, cloud, monitoring</p></div>
           <div className="focus-entry"><span>Outside work</span><strong>Open-source systems</strong><p>Android, Rust & native media tooling</p></div>
         </aside>
       </section>
@@ -58,7 +59,7 @@ export function Homepage() {
                 {project.coverImage ? <img src={project.coverImage} alt={project.coverImageAlt || project.title} loading="lazy" width={project.coverImageSize?.width} height={project.coverImageSize?.height} /> :
                   <div className="project-diagram">
                     <div className="diagram-label">{project.diagram?.label ?? "Shared content platform"}</div>
-                    {(project.diagram?.nodes ?? ["3 brand domains", "Nginx routing", "WordPress + Elementor"]).map((name, i) => <div key={name} className="diagram-node">{i > 0 && <span aria-hidden="true" className="diagram-connector"/>}{name}</div>)}
+                    {(project.diagram?.nodes ?? ["Content", "Application", "Public experience"]).map((name, i) => <div key={name} className="diagram-node">{i > 0 && <span aria-hidden="true" className="diagram-connector"/>}{name}</div>)}
                   </div>}
               </div>
               <div className="work-copy">
@@ -83,6 +84,18 @@ export function Homepage() {
           <div><p className="work-meta">{exp.period}</p><h3>{exp.role}</h3><p className="company-name">{exp.company}</p></div>
           <div><p className="lead-text">{exp.description}</p><ul className="detail-list">{exp.highlights.map(h => <li key={h}>{h}</li>)}</ul></div>
         </article>)}
+      </section>
+
+      <section id="operations" className="portfolio-section" aria-labelledby="operations-title">
+        <div className="section-heading"><h2 id="operations-title">Production operations &amp; reliability</h2><p>Engineering ownership continues after a feature is shipped.</p></div>
+        <div className="operations-grid">
+          {profile.productionOperations.map((area, index) => <article className="operations-card" key={area.title}>
+            <span className="work-meta">Operations {String(index + 1).padStart(2, "0")}</span>
+            <h3>{area.title}</h3>
+            <p>{area.description}</p>
+          </article>)}
+        </div>
+        <p className="operations-note">Capabilities reflect my engineering experience. Employer-specific deployment topology and configuration are intentionally withheld.</p>
       </section>
 
       <section id="about" className="portfolio-section split-section">

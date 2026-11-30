@@ -35,7 +35,7 @@ test("Ducking combines the member frontend and backend in one featured case stud
   const ducking = page.locator(".work-featured");
   await expect(ducking.getByRole("heading", { name: "Ducking Platform" })).toBeVisible();
   await expect(ducking).toContainText("React member frontend");
-  await expect(ducking.locator(".work-stack")).toContainText("React 19");
+  await expect(ducking.locator(".work-stack")).toContainText("React");
   await expect(ducking.locator(".work-stack")).toContainText("Go");
   await expect(ducking.locator(".work-stack")).not.toContainText("Laravel");
   const cover = ducking.getByRole("img", { name: /Ducking member product search/ });
@@ -47,15 +47,17 @@ test("Ducking combines the member frontend and backend in one featured case stud
   await expect(page.locator(".case-image-caption")).toContainText("product discovery");
   await expect(page.getByRole("img", { name: /Public sign-in screen/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /Live Tracking widget/ })).toBeVisible();
-  await page.getByRole("button", { name: "Frontend State" }).click();
-  await expect(page.locator("#tech-stack").getByText("Zustand", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Backend Core" }).click();
+  await page.getByRole("button", { name: "Frontend", exact: true }).click();
+  await expect(page.locator("#tech-stack").getByText("React", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Backend", exact: true }).click();
   await expect(page.locator("#tech-stack").getByText("Go", { exact: true })).toBeVisible();
   await expect(page.locator("#tech-stack").getByText("Laravel", { exact: true })).toHaveCount(0);
   await expect(page.locator("#architecture")).toContainText("Coalesce concurrent misses");
   await expect(page.locator("#architecture")).toContainText("Dedicated integration service");
   await expect(page.locator("#architecture")).toContainText("Normalize marketplace semantics");
   await expect(page.getByRole("heading", { name: "Grouped Cart System" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/JWT|bcrypt|reCAPTCHA|ClamAV|Redis|Asynq|GORM|refresh rotation|Secondary PIN|CORS whitelist/);
+  await expect(page.locator("#architecture")).toContainText("Security mechanisms, precise dependencies, infrastructure and private implementation details are withheld");
 });
 
 test("Checkmarking is a separate internal case study with safe public content", async ({ page }) => {
@@ -92,6 +94,8 @@ test("marketplace integration has its own privacy-safe engineering case study", 
   const work = page.locator(".work-row").nth(2);
   await expect(work.getByRole("heading", { name: "Ducking Marketplace Integration" })).toBeVisible();
   await expect(work.locator(".work-status")).toHaveText("Internal");
+  await expect(work.locator(".work-stack")).toHaveCount(0);
+  await expect(work).not.toContainText(/Go service|Gin|Redis|SQLite|Zerolog|Docker/);
   await expect(work.locator(".work-actions a")).toHaveCount(1);
   await work.getByRole("link", { name: "Read Ducking Marketplace Integration case study" }).click();
   await expect(page).toHaveURL(/project=ducking-marketplace-integration/);
@@ -100,12 +104,17 @@ test("marketplace integration has its own privacy-safe engineering case study", 
   await expect(page.locator(".case-diagram")).toContainText("Member backend");
   await expect(page.locator("#architecture")).toContainText("The member backend consumes the dedicated service");
   await expect(page.locator(".case-intro img, .case-intro a[target='_blank']")).toHaveCount(0);
-  await expect(page.locator("#tech-stack").getByText("Go", { exact: true })).toBeVisible();
-  await expect(page.locator("#tech-stack").getByText("SQLite", { exact: true })).toBeVisible();
+  await expect(page.locator("#tech-stack")).toHaveCount(0);
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Stack", exact: true })).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText(/Go service|Gin|Redis|SQLite|Zerolog|Docker/);
+  await page.getByRole("button", { name: "Command palette" }).click();
+  await expect(page.getByRole("button", { name: "Go to Tech Stack" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await expect(page.locator("#architecture")).toContainText("Classify errors by meaning");
   await expect(page.locator("#architecture")).toContainText("A retry policy is not automatically safe");
   await page.goto("/?view=cv");
   await expect(page.getByRole("heading", { name: "Ducking Marketplace Integration" })).toBeVisible();
+  await expect(page.locator(".cv-project").filter({ has: page.getByRole("heading", { name: "Ducking Marketplace Integration" }) })).not.toContainText(/Go service|Gin|Redis|SQLite|Zerolog|Docker/);
 });
 
 test("light and dark themes persist, active navigation follows the section, and motion is accessible", async ({ page }) => {
@@ -161,6 +170,36 @@ test("AI-assisted development is described as an engineering workflow", async ({
   await page.goto("/?view=resume");
   await page.getByRole("button", { name: "Load Ario’s résumé" }).click();
   await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(/I incorporate AI coding agents into my development workflow/);
+});
+
+test("production operations are prominent without exposing employer infrastructure", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".intro-aside")).toContainText("DevOps & reliability");
+  await page.getByRole("navigation").getByRole("link", { name: "Operations", exact: true }).click();
+  await expect(page).toHaveURL(/#operations/);
+  await expect(page.locator("#operations .operations-card")).toHaveCount(6);
+  await expect(page.locator("#operations")).toContainText("database backups");
+  await expect(page.locator("#operations")).toContainText("monitor application behavior");
+  await expect(page.locator("#operations")).toContainText("Employer-specific deployment topology and configuration are intentionally withheld");
+  await page.getByRole("button", { name: "Command palette" }).click();
+  await expect(page.getByRole("button", { name: "Go to Operations" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("/?view=cv");
+  await expect(page.locator(".public-cv")).toContainText("Production Troubleshooting");
+  await expect(page.locator(".public-cv")).toContainText("Own production operations");
+  await page.goto("/?view=resume");
+  await page.getByRole("button", { name: "Load Ario’s résumé" }).click();
+  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(/server administration, CI\/CD, cloud infrastructure, backups, monitoring and incident resolution/);
+});
+
+test("public marketing case studies omit precise administration and proxy configuration", async ({ page }) => {
+  await page.goto("/?project=multi-tenant-landing-page");
+  await expect(page.locator(".case-diagram")).toContainText("Shared publishing workflow");
+  await expect(page.locator("main")).not.toContainText(/X-Real-IP|X-Forwarded-For|TLS 1\.2|path-based rewrite|brand-specific path prefixes|single instance/i);
+  await expect(page.getByRole("heading", { name: "Web Delivery Integration" })).toBeVisible();
+  await page.goto("/?project=ducking-company-profile");
+  await expect(page.locator("main")).not.toContainText(/Laravel Filemanager|Intervention Image|Cache::remember|RBAC admin permissions/);
+  await expect(page.getByRole("heading", { name: "CMS Admin Panel" })).toBeVisible();
 });
 
 test("public CV is factual and printable", async ({ page }) => {
