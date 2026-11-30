@@ -40,8 +40,9 @@ export function Homepage() {
         <aside className="intro-aside" aria-label="Professional focus">
           <div className="availability"><span /> Production engineering · 6+ years</div>
           <div className="focus-entry"><span>Currently</span><strong>{profile.experience[0].role}</strong><p>{profile.experience[0].company} · {profile.experience[0].period}</p></div>
-          <div className="focus-entry"><span>Core stack</span><strong>Go · Laravel · React</strong><p>Backend architecture, REST APIs, security</p></div>
+          <div className="focus-entry"><span>Core stack</span><strong>Go · Laravel · React</strong><p>Backend architecture, REST APIs</p></div>
           <div className="focus-entry"><span>Production operations</span><strong>DevOps & reliability</strong><p>CI/CD, Linux, cloud, monitoring</p></div>
+          <div className="focus-entry"><span>Engineering practice</span><strong>Application Security</strong><p>Secure development, vulnerability remediation &amp; API security</p></div>
           <div className="focus-entry"><span>Outside work</span><strong>Open-source systems</strong><p>Android, Rust & native media tooling</p></div>
         </aside>
       </section>

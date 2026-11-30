@@ -192,6 +192,27 @@ test("production operations are prominent without exposing employer infrastructu
   await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(/server administration, CI\/CD, cloud infrastructure, backups, monitoring and incident resolution/);
 });
 
+test("application security is a distinct professional focus across themes and viewport sizes", async ({ page }) => {
+  await page.goto("/");
+  const focus = page.locator(".intro-aside .focus-entry");
+  await expect(focus).toHaveCount(5);
+  await expect(focus.nth(2)).toContainText("DevOps & reliability");
+  const security = focus.nth(3);
+  await expect(security).toContainText("Engineering practice");
+  await expect(security.locator("strong")).toHaveText("Application Security");
+  await expect(security).toContainText("Secure development, vulnerability remediation & API security");
+  await expect(focus.nth(4)).toContainText("Open-source systems");
+  await expect(page.locator(".intro-description")).toContainText("secure API development");
+  await expect(page.locator(".intro-role")).toContainText("Software Engineer");
+  for (const width of [1280, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(security).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  }
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await expect(security.locator("strong")).toHaveCSS("color", "rgb(246, 243, 229)");
+});
+
 test("public marketing case studies omit precise administration and proxy configuration", async ({ page }) => {
   await page.goto("/?project=multi-tenant-landing-page");
   await expect(page.locator(".case-diagram")).toContainText("Shared publishing workflow");

@@ -121,7 +121,7 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .intro-aside { background: var(--surface); color: var(--ink); border-left: var(--edge); display: flex; flex-direction: column; min-width: 0; }
 .availability { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 750; line-height: 1.5; padding: 16px 20px; background: var(--yellow); color: var(--signal); border-bottom: var(--edge); }
 .availability span, .status-dot { display: inline-block; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.focus-entry { padding: 18px 20px; border-bottom: var(--edge); flex: 1; }
+.focus-entry { padding: 14px 20px; border-bottom: var(--edge); flex: 1; }
 .focus-entry:last-child { border: 0; }
 .focus-entry > span { font-size: 12px; font-weight: 650; color: var(--muted); display: block; margin-bottom: 7px; }
 .focus-entry strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; letter-spacing: -.025em; font-weight: 850; }
@@ -324,7 +324,7 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
   .intro-aside { border-left: 0; border-top: var(--edge); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .availability { grid-column: 1/-1; }
   .focus-entry { padding: 13px 14px; }
-  .focus-entry:nth-child(2) { border-right: var(--edge); }
+  .focus-entry:nth-child(even):not(:last-child) { border-right: var(--edge); }
   .focus-entry:last-child { grid-column: 1/-1; }
   .focus-entry strong { font-size: 17px; }
   .portfolio-section, .case-section { padding-block: 28px 34px; }
