@@ -7,6 +7,12 @@ test("homepage, case-study navigation and direct links", async ({ page }) => {
   await expect(page).toHaveTitle("Ario Pratomo | Software Engineer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ario Pratomo.");
   await expect(page.locator(".work-row")).toHaveCount(4);
+  const memberLink = page.getByRole("link", { name: "member.ducking.id", exact: true });
+  await expect(memberLink).toBeVisible();
+  await expect(memberLink).toHaveAttribute("href", "https://member.ducking.id");
+  await expect(memberLink).toHaveAttribute("target", "_blank");
+  await expect(memberLink).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.getByRole("link", { name: "Read Ducking Platform case study" })).toBeVisible();
   await page.getByRole("link", { name: "Read Panggung Studio case study" }).click();
   await expect(page).toHaveURL(/project=panggung-studio/);
   await expect(page.getByRole("heading", { name: "Panggung Studio", level: 1 })).toBeVisible();
