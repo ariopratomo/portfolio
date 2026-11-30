@@ -35,7 +35,7 @@ export function Homepage() {
           {projects.map((project, index) => (
             <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""}`}>
               <div className="work-visual">
-                {project.coverImage ? <img src={project.coverImage} alt={project.coverImageAlt || project.title} loading="lazy" width={project.id === "panggung-studio" ? 1280 : 1902} height={project.id === "panggung-studio" ? 640 : 867} /> :
+                {project.coverImage ? <img src={project.coverImage} alt={project.coverImageAlt || project.title} loading="lazy" width={project.coverImageSize?.width} height={project.coverImageSize?.height} /> :
                   <div className="project-diagram">
                     <div className="diagram-label">{project.id === "ducking-platform" ? "Member & operations architecture" : "Shared content platform"}</div>
                     {(project.id === "ducking-platform" ? ["Member web & internal dashboard", "Go API + Laravel services", "MySQL · Redis · marketplace APIs"] : ["3 brand domains", "Nginx routing", "WordPress + Elementor"]).map((name, i) => <div key={name} className="diagram-node">{i > 0 && <span aria-hidden="true" className="diagram-connector"/>}{name}</div>)}
@@ -46,7 +46,7 @@ export function Homepage() {
                 <h3>{project.title}</h3>
                 <p className="work-subtitle">{project.subtitle}</p>
                 <p>{project.description.replace(/\*\*/g, "")}</p>
-                <div className="work-stack">{Object.values(project.techStack).flat().slice(0, 5).map(tech => <span key={tech.name}>{tech.name}</span>)}</div>
+                <div className="work-stack">{(project.featuredTech ?? Object.values(project.techStack).flat().slice(0, 5).map(tech => tech.name)).map(tech => <span key={tech}>{tech}</span>)}</div>
                 <div className="work-actions">
                   <a className="text-link" href={pageHref({ type: "project", project })} aria-label={`Read ${project.title} case study`}>Read case study <ArrowRight size={15}/></a>
                   {project.links?.[0] && <a className="text-link" href={project.links[0].url} target="_blank" rel="noopener noreferrer">{project.links[0].label} <ArrowUpRight size={15}/></a>}

@@ -10,6 +10,6 @@ export function Hero({ project }: { project: Project }) {
     </div>
     <p className="lead-text">{project.description.replace(/\*\*/g, "")}</p>
     <div className="action-row">{project.links?.map(link => <a key={link.url} className="action secondary" href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <ArrowUpRight size={17}/></a>)}</div>
-    {project.coverImage && <img className="case-image" src={project.coverImage} alt={project.coverImageAlt || project.title} />}
+    {project.coverImage && <figure><img className="case-image" src={project.coverImage} alt={project.coverImageAlt || project.title} width={project.coverImageSize?.width} height={project.coverImageSize?.height} />{project.coverImageCaption && <figcaption className="case-image-caption">{project.coverImageCaption}</figcaption>}</figure>}
   </section>;
 }
