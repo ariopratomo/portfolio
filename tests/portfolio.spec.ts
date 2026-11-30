@@ -6,7 +6,7 @@ test("homepage, case-study navigation and direct links", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Ario Pratomo | Software Engineer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ario Pratomo.");
-  await expect(page.locator(".work-row")).toHaveCount(5);
+  await expect(page.locator(".work-row")).toHaveCount(6);
   const memberLink = page.getByRole("link", { name: "member.ducking.id", exact: true });
   await expect(memberLink).toBeVisible();
   await expect(memberLink).toHaveAttribute("href", "https://member.ducking.id");
@@ -81,6 +81,25 @@ test("Checkmarking is a separate internal case study with safe public content", 
   await expect(page.getByRole("heading", { name: "Ducking Checkmarking" })).toBeVisible();
 });
 
+test("marketplace integration has its own privacy-safe engineering case study", async ({ page }) => {
+  await page.goto("/");
+  const work = page.locator(".work-row").nth(2);
+  await expect(work.getByRole("heading", { name: "Ducking Marketplace Integration" })).toBeVisible();
+  await expect(work.locator(".work-status")).toHaveText("Internal");
+  await expect(work.locator(".work-actions a")).toHaveCount(1);
+  await work.getByRole("link", { name: "Read Ducking Marketplace Integration case study" }).click();
+  await expect(page).toHaveURL(/project=ducking-marketplace-integration/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ducking Marketplace Integration");
+  await expect(page.locator(".case-image-caption")).toContainText("Conceptual service boundary");
+  await expect(page.locator(".case-intro img, .case-intro a[target='_blank']")).toHaveCount(0);
+  await expect(page.locator("#tech-stack").getByText("Go", { exact: true })).toBeVisible();
+  await expect(page.locator("#tech-stack").getByText("SQLite", { exact: true })).toBeVisible();
+  await expect(page.locator("#architecture")).toContainText("Classify errors by meaning");
+  await expect(page.locator("#architecture")).toContainText("A retry policy is not automatically safe");
+  await page.goto("/?view=cv");
+  await expect(page.getByRole("heading", { name: "Ducking Marketplace Integration" })).toBeVisible();
+});
+
 test("light and dark themes persist, active navigation follows the section, and motion is accessible", async ({ page }) => {
   await page.goto("/");
   const theme = page.getByRole("button", { name: "Dark mode" });
@@ -111,7 +130,7 @@ test("mobile navigation and all views fit without horizontal overflow", async ({
   await page.getByRole("navigation").getByRole("link", { name: "Work" }).click();
   await expect(page).toHaveURL(/#projects/);
   await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
-  for (const route of ["/", "/?project=ducking-platform", "/?project=ducking-checkmarking", "/?project=panggung-studio", "/?project=ducking-company-profile", "/?project=multi-tenant-landing-page", "/?view=cv", "/?view=resume"]) {
+  for (const route of ["/", "/?project=ducking-platform", "/?project=ducking-checkmarking", "/?project=ducking-marketplace-integration", "/?project=panggung-studio", "/?project=ducking-company-profile", "/?project=multi-tenant-landing-page", "/?view=cv", "/?view=resume"]) {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
@@ -224,5 +243,6 @@ test("LinkedIn-aligned profile, completed education and certification validity",
   expect(data.education[0].detail).toBe("GPA: 3.71");
   expect(data.experiences[0].role).toBe("Fullstack Engineer");
   expect(data.openSource[0].bullets.join(" ")).toContain("AI-assisted development");
+  expect(data.projects.find((p: { name: string }) => p.name === "Ducking Marketplace Integration")).toMatchObject({ name: "Ducking Marketplace Integration" });
   expect(data.projects.find((p: { name: string }) => p.name === "Ducking Checkmarking")).toMatchObject({ name: "Ducking Checkmarking", bullets: expect.arrayContaining([expect.stringContaining("Internal operations")]) });
 });
