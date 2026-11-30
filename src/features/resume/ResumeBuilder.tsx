@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { profile, projects } from "../../data/portfolio";
 import { Clipboard, Download, Eye, FileDown, LayoutTemplate, Plus, Sparkles, Trash2 } from "lucide-react";
 
 interface Experience {
@@ -66,59 +67,12 @@ interface ResumeData {
 
 type SectionKey = "skills" | "experience" | "projects" | "education";
 type TemplateKey = "modern" | "minimal" | "ats" | "creative";
-type SummaryMode = "manual" | "short" | "long" | "ai";
+type SummaryMode = "manual" | "short" | "long" | "experience";
 
 const defaultData: ResumeData = {
-  name: "Your Name",
-  title: "Software Engineer",
-  summary: "Experienced engineer focused on building reliable products with TypeScript and Go."
-    + " Skilled in system design, delivery, and mentoring.",
-  email: "you@example.com",
-  phone: "+62 xxx xxx",
-  location: "Jakarta, Indonesia",
-  website: "https://example.com",
-  skills: ["TypeScript", "React", "Node.js", "Go", "PostgreSQL", "Docker", "CI/CD"],
-  experiences: [
-    {
-      company: "Acme Corp",
-      role: "Senior Software Engineer",
-      period: "2022 - Present",
-      bullets: [
-        "Led migration to React + Vite with shared UI kits.",
-        "Improved checkout latency by 25% through API batching.",
-      ],
-    },
-  ],
-  projects: [
-    {
-      name: "E-Commerce Platform",
-      role: "Fullstack Engineer",
-      period: "2023",
-      bullets: ["Built product search, cart, and checkout with React + Go APIs."],
-      link: "https://example.com",
-    },
-  ],
-  education: [
-    { school: "Tech University", degree: "B.Sc. Computer Science", period: "2016 - 2020", detail: "GPA 3.6/4.0" },
-  ],
-  certifications: [
-    { name: "AWS Certified Developer", issuer: "Amazon", year: "2022" },
-  ],
-  achievements: [
-    { title: "Hackathon Winner", detail: "1st place at Fintech Hackathon 2021." },
-  ],
-  openSource: [
-    {
-      name: "OSS CLI Tool",
-      role: "Maintainer",
-      link: "https://github.com/you/oss-cli",
-      bullets: ["Implemented plugin system and release automation."],
-    },
-  ],
-  languages: [
-    { name: "English", level: "Fluent" },
-    { name: "Bahasa Indonesia", level: "Native" },
-  ],
+  name: "", title: "", summary: "", email: "", phone: "", location: "", website: "",
+  skills: [], experiences: [], projects: [], education: [],
+  certifications: [], achievements: [], openSource: [], languages: [],
 };
 
 const emptyExperience: Experience = {
@@ -136,73 +90,22 @@ const emptyOpenSource: OpenSourceItem = { name: "", role: "", link: "", bullets:
 const emptyLanguage: LanguageItem = { name: "", level: "" };
 
 const improveBullet = (text: string) => {
-  if (!text.trim()) return "Drove [action] to achieve [result]";
-  return text.replace(/^(\w)/, (c) => c.toUpperCase()).replace(/\.$/, "") + " — improved clarity and impact.";
-};
-
-const makeImpactfulBullet = (text: string) => {
-  const base = text.trim() || "Improved [metric] by [X%]";
-  return `${base}${base.endsWith(".") ? "" : "."} Quantified: +[X%]/-[X%] on [metric].`;
+  if (!text.trim()) return "";
+  return text.trim().replace(/^(\w)/, (c) => c.toUpperCase()).replace(/[.!?]+$/, "") + ".";
 };
 
 function buildSummaryFromData(mode: SummaryMode, data: ResumeData) {
-  const role = data.title || "Software Engineer";
-  const location = data.location ? ` based in ${data.location}` : "";
-  const topSkills = data.skills.filter(Boolean).slice(0, 6);
-  const skillsLine = topSkills.length ? `Stack: ${topSkills.join(", ")}.` : "";
-
-  const primaryExp = data.experiences.find((exp) => exp.company || exp.role) || data.experiences[0];
-  const primaryImpact = primaryExp?.bullets?.filter(Boolean).slice(0, 2) || [];
-  const project = data.projects.find((p) => p.name) || data.projects[0];
-
-  const currentLine = primaryExp
-    ? `${primaryExp.role || role} at ${primaryExp.company || "current team"}${primaryExp.period ? ` (${primaryExp.period})` : ""}`
-    : "";
-
-  const impactLine = primaryImpact.length ? `Notable wins: ${primaryImpact.join("; ")}.` : "";
-  const projectLine = project ? `Built ${project.name}${project.role ? ` as ${project.role}` : ""}${project.period ? ` (${project.period})` : ""}.` : "";
-
-  if (mode === "short") {
-    return [
-      `${role}${location} with focus on delivery and reliability.`,
-      currentLine ? `Now ${currentLine}, driving measurable outcomes.` : "",
-      topSkills.length ? `Expertise: ${topSkills.slice(0, 5).join(", ")}.` : "",
-    ]
-      .filter(Boolean)
-      .slice(0, 3)
-      .join(" ");
-  }
-
-  if (mode === "long") {
-    return [
-      `${role}${location} who blends engineering discipline with product sense.`,
-      currentLine ? `Most recently ${currentLine}, shipping resilient features end-to-end.` : "",
-      impactLine || projectLine,
-      skillsLine,
-      "I enjoy mentoring, system design, and making releases calm and predictable.",
-    ]
-      .filter(Boolean)
-      .join(" ");
-  }
-
-  if (mode === "ai") {
-    const expNarrative = primaryImpact.length
-      ? `At ${primaryExp?.company || "my current team"}, I ${primaryImpact[0].toLowerCase()}.`
-      : currentLine
-        ? `At ${primaryExp?.company || "my current team"}, I drive delivery and reliability.`
-        : "I align product goals with engineering execution.";
-
-    return [
-      `${role} turning requirements into reliable launches with crisp comms and steady delivery.${location}`,
-      expNarrative,
-      projectLine,
-      skillsLine,
-    ]
-      .filter(Boolean)
-      .join(" ");
-  }
-
-  return data.summary;
+  if (mode === "manual") return data.summary;
+  const role = data.title.trim();
+  const location = data.location.trim();
+  const identity = [role, location].filter(Boolean).join(" based in ");
+  const exp = data.experiences.find(e => e.company.trim() || e.role.trim());
+  const expLine = exp ? [exp.role, exp.company, exp.period].filter(Boolean).join(" — ") : "";
+  const skillLine = data.skills.length ? `Skills: ${data.skills.filter(Boolean).slice(0, 8).join(", ")}.` : "";
+  const bullets = exp?.bullets.filter(b => b.trim()).slice(0, mode === "experience" ? 3 : 2) || [];
+  const project = data.projects.find(p => p.name.trim());
+  const projectLine = project ? `Selected project: ${[project.name, project.role].filter(Boolean).join(" — ")}.` : "";
+  return [identity && identity + ".", expLine && expLine + ".", ...(mode === "short" ? [] : bullets.map(improveBullet)), mode !== "short" ? projectLine : "", skillLine].filter(Boolean).join(" ");
 }
 
 const buildStarBullet = (s: string, t: string, a: string, r: string) => {
@@ -219,8 +122,13 @@ export function ResumeBuilder() {
   const [dragging, setDragging] = useState<SectionKey | null>(null);
   const [template, setTemplate] = useState<TemplateKey>("modern");
   const [summaryMode, setSummaryMode] = useState<SummaryMode>("manual");
-  const [aiState, setAiState] = useState<{ task: "summary" | "bullet" | "skills" | null; target?: string }>({ task: null });
-  const [aiError, setAiError] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (data === defaultData) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [data]);
 
   const sectionLabels: Record<SectionKey, string> = {
     skills: "Skills",
@@ -316,8 +224,10 @@ export function ResumeBuilder() {
 
   const copyMarkdown = async () => {
     const md = buildMarkdown(data, sectionOrder);
-    if (!navigator.clipboard?.writeText) return;
-    await navigator.clipboard.writeText(md);
+    try {
+      await navigator.clipboard.writeText(md);
+      setNotice("Markdown copied.");
+    } catch { setNotice("Clipboard unavailable. Select and copy the Markdown preview."); }
   };
 
   const downloadJson = () => {
@@ -327,168 +237,42 @@ export function ResumeBuilder() {
     a.href = url;
     a.download = "resume.json";
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNotice("JSON download started.");
   };
 
   const exportPdf = () => {
     const html = buildPrintHtml(data, sectionOrder, template);
     const printWindow = window.open("", "_blank", "width=900,height=1200");
-    if (!printWindow) return;
+    if (!printWindow) { setNotice("Allow pop-ups to open the PDF print preview."); return; }
+    printWindow.opener = null;
     printWindow.document.open();
     printWindow.document.write(html);
     printWindow.document.close();
   };
 
-  const aiConfig = {
-    geminiKey: import.meta.env.VITE_GEMINI_API_KEY as string | undefined,
-    geminiModel: (import.meta.env.VITE_GEMINI_MODEL as string | undefined) || "gemini-1.5-flash-latest",
-    openaiKey: (import.meta.env.VITE_OPENAI_API_KEY as string | undefined) || (import.meta.env.VITE_OPENAI_COMPAT_API_KEY as string | undefined),
-    openaiBase: (import.meta.env.VITE_OPENAI_BASE_URL as string | undefined) || "https://api.openai.com/v1",
-    openaiModel: (import.meta.env.VITE_OPENAI_MODEL as string | undefined) || "gpt-4o-mini",
-    claudeKey: import.meta.env.VITE_CLAUDE_API_KEY as string | undefined,
-    claudeModel: (import.meta.env.VITE_CLAUDE_MODEL as string | undefined) || "claude-3-haiku-20240307",
-  };
-
-  const callAi = async (prompt: string) => {
-    const providers: Array<"gemini" | "openai" | "claude"> = [];
-    if (aiConfig.geminiKey) providers.push("gemini");
-    if (aiConfig.openaiKey) providers.push("openai");
-    if (aiConfig.claudeKey) providers.push("claude");
-
-    if (!providers.length) {
-      throw new Error("Tambahkan VITE_GEMINI_API_KEY atau VITE_OPENAI_API_KEY/VITE_OPENAI_COMPAT_API_KEY atau VITE_CLAUDE_API_KEY di .env.");
-    }
-
-    const provider = providers[0];
-
-    if (provider === "gemini") {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${aiConfig.geminiModel}:generateContent?key=${aiConfig.geminiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.35 } }),
-        }
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json?.error?.message || "Gemini request failed");
-      const text = json?.candidates?.[0]?.content?.parts?.map((p: { text: string }) => p.text).join(" ").trim();
-      if (!text) throw new Error("Gemini responded without content");
-      return text;
-    }
-
-    if (provider === "openai") {
-      const res = await fetch(`${aiConfig.openaiBase}/chat/completions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${aiConfig.openaiKey}`,
-        },
-        body: JSON.stringify({
-          model: aiConfig.openaiModel,
-          messages: [
-            { role: "system", content: "You rewrite resume content. Keep it concise and factual." },
-            { role: "user", content: prompt },
-          ],
-          temperature: 0.35,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json?.error?.message || "OpenAI request failed");
-      const text = json?.choices?.[0]?.message?.content?.trim();
-      if (!text) throw new Error("OpenAI responded without content");
-      return text;
-    }
-
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "anthropic-version": "2023-06-01",
-        "x-api-key": aiConfig.claudeKey || "",
-      },
-      body: JSON.stringify({
-        model: aiConfig.claudeModel,
-        max_tokens: 300,
-        temperature: 0.35,
-        messages: [{ role: "user", content: prompt }],
-      }),
+  const loadProfile = () => {
+    setData({
+      name: profile.name, title: profile.title, summary: profile.about, email: profile.email,
+      phone: "", location: profile.location, website: profile.github,
+      skills: Array.from(new Set(Object.values(profile.skills).flat())),
+      experiences: profile.experience.map(exp => ({ company: exp.company, role: exp.role, period: exp.period, bullets: exp.highlights })),
+      projects: projects.filter(p => p.status === "Production").map(p => ({ name: p.title, role: p.role, period: p.duration, bullets: [p.subtitle], link: p.links?.[0]?.url })),
+      education: profile.education.map(edu => ({ school: edu.institution, degree: edu.degree, period: edu.period, detail: edu.description || "" })),
+      certifications: profile.certifications.map(name => ({ name, issuer: "", year: "" })),
+      achievements: [], languages: [],
+      openSource: projects.filter(p => p.status === "Open source").map(p => ({ name: p.title, role: p.role, link: p.links?.[0]?.url || "", bullets: [p.subtitle] })),
     });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json?.error?.message || "Claude request failed");
-    const text = json?.content?.map((c: { text: string }) => c.text).join(" ").trim();
-    if (!text) throw new Error("Claude responded without content");
-    return text;
+    setNotice("Portfolio data loaded. Review all details before exporting.");
   };
 
-  const handleGenerateSummary = async () => {
-    setAiError(null);
-    setAiState({ task: "summary" });
+  const copyReviewPrompt = async () => {
+    const prompt = "Review the following résumé for clarity and factual consistency. Do not invent qualifications, metrics or experience. Suggest improvements, and flag any claims needing evidence.\n\n" + buildMarkdown(data, sectionOrder);
     try {
-      const prompt = `You are rewriting a resume professional summary. Keep it 2-4 sentences, direct, outcome-oriented, and free of fluff. Focus on delivery, reliability, and measurable impact. Data: ${JSON.stringify({
-        name: data.name,
-        title: data.title,
-        location: data.location,
-        summary: data.summary,
-        skills: data.skills,
-        experiences: data.experiences.map((e) => ({ company: e.company, role: e.role, period: e.period, bullets: e.bullets })),
-        projects: data.projects.map((p) => ({ name: p.name, role: p.role, period: p.period, bullets: p.bullets })),
-      })}`;
-      const generated = await callAi(prompt);
-      updateField("summary", generated);
-      setSummaryMode("manual");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "AI summary gagal";
-      setAiError(message);
-    } finally {
-      setAiState({ task: null });
-    }
-  };
-
-  const handleImproveBulletAi = async (kind: "experience" | "project", index: number, bIndex: number, text: string) => {
-    setAiError(null);
-    const targetId = `${kind}-${index}-${bIndex}`;
-    setAiState({ task: "bullet", target: targetId });
-    try {
-      const prompt = `Rewrite this resume bullet to be concise, impact-first, with a metric if present. Keep it one sentence. Bullet: ${text}`;
-      const improved = await callAi(prompt);
-      if (kind === "experience") {
-        updateExperience(index, (e) => ({ ...e, bullets: e.bullets.map((b, i) => (i === bIndex ? improved : b)) }));
-      } else {
-        updateProjects(index, (p) => ({ ...p, bullets: p.bullets.map((b, i) => (i === bIndex ? improved : b)) }));
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "AI bullet gagal";
-      setAiError(message);
-    } finally {
-      setAiState({ task: null });
-    }
-  };
-
-  const handleSuggestSkills = async () => {
-    setAiError(null);
-    setAiState({ task: "skills" });
-    try {
-      const prompt = `Suggest 6-10 hard skills (short, lowercase/Title Case, comma-separated) for this resume. Avoid duplicates. Data: ${JSON.stringify({
-        title: data.title,
-        summary: data.summary,
-        skills: data.skills,
-        experiences: data.experiences.map((e) => ({ role: e.role, bullets: e.bullets })),
-        projects: data.projects.map((p) => ({ name: p.name, bullets: p.bullets })),
-      })}`;
-      const text = await callAi(prompt);
-        const suggestions = text
-          .split(/\n|,|;/)
-          .map((s: string) => s.trim())
-          .filter(Boolean)
-          .map((s: string) => s.replace(/^[-•]\s*/, ""));
-      const deduped = Array.from(new Set([...data.skills, ...suggestions]));
-      setData((prev) => ({ ...prev, skills: deduped.slice(0, 24) }));
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "AI skills gagal";
-      setAiError(message);
-    } finally {
-      setAiState({ task: null });
+      await navigator.clipboard.writeText(prompt);
+      setNotice("Review prompt copied. It contains your résumé; share it only with services you trust.");
+    } catch {
+      setNotice("Clipboard unavailable. Copy the Markdown preview manually.");
     }
   };
 
@@ -500,10 +284,10 @@ export function ResumeBuilder() {
         <div id="resume-form" className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 space-y-6 shadow-lg shadow-primary/5">
           <header className="flex flex-col gap-4 justify-between">
             <div>
-              <p className="text-sm text-primary-light">Resume Builder (isolated)</p>
-              <h2 className="text-2xl font-bold text-zinc-100">Fill your details</h2>
+              <h1 className="text-2xl font-bold text-zinc-100">Résumé builder</h1>
+              <p className="mt-2 text-sm text-zinc-400">Edit and export your résumé locally. Nothing is sent to an AI provider or saved to a server. Export before leaving this page.</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={copyMarkdown}
                 className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:border-primary/40 hover:bg-primary/10"
@@ -525,7 +309,11 @@ export function ResumeBuilder() {
             </div>
           </header>
 
-          {aiError && <p className="text-sm text-red-400">AI assist error: {aiError}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="action secondary" onClick={() => { if (data === defaultData || window.confirm("Replace the current résumé with portfolio data?")) loadProfile(); }}>Load Ario’s résumé</button>
+            <button type="button" className="action secondary" onClick={copyReviewPrompt}><Sparkles size={15}/> Copy AI review prompt</button>
+          </div>
+          {notice && <p className="text-sm text-zinc-300" role="status">{notice}</p>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input label="Name" value={data.name} onChange={(v) => updateField("name", v)} />
@@ -540,13 +328,13 @@ export function ResumeBuilder() {
             <p className="text-sm text-zinc-400">Professional Summary</p>
             <Textarea label="Summary" value={data.summary} onChange={(v) => updateField("summary", v)} />
             <p className="text-xs text-zinc-500">
-              Short keeps it 2–3 lines for ATS. Long tells a story. AI uses your experience + projects to draft a fresh summary.
+              Draft a short or detailed summary from your own information. Review and edit the result before exporting.
             </p>
             <div className="flex flex-wrap gap-2">
               {([
                 { key: "short", label: "Short (ATS)" },
                 { key: "long", label: "Long" },
-                { key: "ai", label: "AI from experience" },
+                { key: "experience", label: "From experience" },
               ] as const).map((option) => (
                 <button
                   key={option.key}
@@ -572,20 +360,11 @@ export function ResumeBuilder() {
               >
                 Manual
               </button>
-              <button
-                onClick={handleGenerateSummary}
-                disabled={aiState.task === "summary"}
-                className={`inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border bg-primary/10 text-primary-light hover:border-primary/60 hover:text-primary disabled:opacity-60 disabled:cursor-not-allowed`}
-                type="button"
-              >
-                <Sparkles size={14} />
-                {aiState.task === "summary" ? "Generating..." : "Generate summary"}
-              </button>
             </div>
           </div>
 
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
-            <p className="text-sm text-zinc-400 mb-2">Urutkan section (drag & drop)</p>
+            <p className="text-sm text-zinc-400 mb-2">Reorder sections (drag or use buttons)</p>
             <div className="flex flex-col gap-2">
               {sectionOrder.map((section) => (
                 <div
@@ -604,7 +383,10 @@ export function ResumeBuilder() {
                   }`}
                 >
                   <span className="text-zinc-200">{sectionLabels[section]}</span>
-                  <span className="text-xs text-zinc-500">⇅</span>
+                  <span className="flex gap-2">
+                    <button type="button" aria-label={`Move ${sectionLabels[section]} up`} disabled={sectionOrder.indexOf(section) === 0} onClick={() => reorderSections(section, sectionOrder[sectionOrder.indexOf(section) - 1])} className="px-3 py-2 rounded border border-zinc-700 disabled:opacity-40">↑</button>
+                    <button type="button" aria-label={`Move ${sectionLabels[section]} down`} disabled={sectionOrder.indexOf(section) === sectionOrder.length - 1} onClick={() => reorderSections(section, sectionOrder[sectionOrder.indexOf(section) + 1])} className="px-3 py-2 rounded border border-zinc-700 disabled:opacity-40">↓</button>
+                  </span>
                 </div>
               ))}
             </div>
@@ -642,13 +424,6 @@ export function ResumeBuilder() {
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-800 px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-700 w-full sm:w-auto"
               >
                 <Plus size={14} /> Add
-              </button>
-              <button
-                onClick={handleSuggestSkills}
-                disabled={aiState.task === "skills"}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200 hover:border-primary/40 hover:bg-primary/10 disabled:opacity-60 disabled:cursor-not-allowed w-full sm:w-auto"
-              >
-                {aiState.task === "skills" ? "Suggesting..." : "Suggest skills"}
               </button>
             </div>
           </div>
@@ -696,7 +471,7 @@ export function ResumeBuilder() {
                             })
                           }
                           placeholder="Achievement/impact"
-                          className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
+                          className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
                         />
                         <button
                           onClick={() =>
@@ -719,24 +494,6 @@ export function ResumeBuilder() {
                           className="text-[11px] px-2 py-1 rounded border border-zinc-800 text-zinc-300 hover:border-primary/40"
                         >
                           Improve
-                        </button>
-                        <button
-                          onClick={() => handleImproveBulletAi("experience", index, bIndex, bullet)}
-                          disabled={aiState.task === "bullet" && aiState.target === `experience-${index}-${bIndex}`}
-                          className="text-[11px] px-2 py-1 rounded border border-zinc-800 text-zinc-300 hover:border-primary/40 disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                          {aiState.task === "bullet" && aiState.target === `experience-${index}-${bIndex}` ? "AI..." : "AI Improve"}
-                        </button>
-                        <button
-                          onClick={() =>
-                            updateExperience(index, (e) => ({
-                              ...e,
-                              bullets: e.bullets.map((b, i) => (i === bIndex ? makeImpactfulBullet(b) : b)),
-                            }))
-                          }
-                          className="text-[11px] px-2 py-1 rounded border border-zinc-800 text-zinc-300 hover:border-primary/40"
-                        >
-                          Impact
                         </button>
                         <button
                           onClick={() =>
@@ -882,7 +639,7 @@ export function ResumeBuilder() {
                             })
                           }
                           placeholder="Impact / metric"
-                          className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
+                          className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
                         />
                         <button
                           onClick={() => updateProjects(index, (p) => ({ ...p, bullets: p.bullets.filter((_, i) => i !== bIndex) }))}
@@ -893,24 +650,7 @@ export function ResumeBuilder() {
                         </button>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() => handleImproveBulletAi("project", index, bIndex, bullet)}
-                          disabled={aiState.task === "bullet" && aiState.target === `project-${index}-${bIndex}`}
-                          className="text-[11px] px-2 py-1 rounded border border-zinc-800 text-zinc-300 hover:border-primary/40 disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                          {aiState.task === "bullet" && aiState.target === `project-${index}-${bIndex}` ? "AI..." : "AI Improve"}
-                        </button>
-                        <button
-                          onClick={() =>
-                            updateProjects(index, (p) => ({
-                              ...p,
-                              bullets: p.bullets.map((b, i) => (i === bIndex ? makeImpactfulBullet(b) : b)),
-                            }))
-                          }
-                          className="text-[11px] px-2 py-1 rounded border border-zinc-800 text-zinc-300 hover:border-primary/40"
-                        >
-                          Impact
-                        </button>
+                        <button onClick={() => updateProjects(index, p => ({...p, bullets: p.bullets.map((b, i) => i === bIndex ? improveBullet(b) : b)}))} className="text-xs px-2 py-1 rounded border border-zinc-800 text-zinc-300 hover:border-primary/40">Polish wording</button>
                       </div>
                     </div>
                   ))}
@@ -1045,7 +785,7 @@ export function ResumeBuilder() {
                           })
                         }
                         placeholder="Contribution / impact"
-                        className="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
+                        className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600"
                       />
                       <button
                         onClick={() => updateOpenSource(index, (r) => ({ ...r, bullets: r.bullets.filter((_, i) => i !== bIndex) }))}
@@ -1140,7 +880,7 @@ export function ResumeBuilder() {
                   </button>
                 </div>
                 {previewMode === "styled" && (
-                  <div className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950/70 p-1">
+                  <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950/70 p-1">
                     {templateOptions.map((key) => (
                       <button
                         key={key}
@@ -1159,7 +899,7 @@ export function ResumeBuilder() {
             </div>
           </header>
             {previewMode === "markdown" ? (
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 min-w-0">
                 <pre className="whitespace-pre-wrap text-sm text-zinc-200 font-mono leading-relaxed">{previewMarkdown}</pre>
               </div>
             ) : (
@@ -1299,14 +1039,8 @@ function buildPrintHtml(data: ResumeData, order: SectionKey[], template: Templat
       accent: "#e2e8f0",
     },
     ats: {
-      body: "#0b1220",
-      text: "#e5e7eb",
-      muted: "#9ca3af",
-      card: "#0f172a",
-      cardBorder: "#1f2937",
-      pill: "#111827",
-      pillText: "#e5e7eb",
-      accent: "#e5e7eb",
+      body: "#ffffff", text: "#111111", muted: "#444444",
+      card: "#ffffff", cardBorder: "#d4d4d4", pill: "#ffffff", pillText: "#111111", accent: "#111111",
     },
     creative: {
       body: "linear-gradient(135deg, #0b1120, #1f2937, #312e81)",
@@ -1334,7 +1068,7 @@ function buildPrintHtml(data: ResumeData, order: SectionKey[], template: Templat
       --accent: ${theme.accent};
     }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--body); background-color: var(--body); color: var(--text); margin: 32px; }
+    body { overflow-wrap: anywhere; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--body); background-color: var(--body); color: var(--text); margin: 32px; }
     h1 { margin: 0; font-size: 26px; color: var(--text); }
     h2 { margin: 18px 0 6px; font-size: 16px; color: var(--text); }
     .muted { color: var(--muted); font-size: 12px; }
@@ -1346,6 +1080,7 @@ function buildPrintHtml(data: ResumeData, order: SectionKey[], template: Templat
     .section { margin-top: 18px; }
     .section h2 { margin-bottom: 8px; color: var(--accent); }
     .accent { color: var(--accent); }
+    h2 { break-after: avoid; }
     @page { margin: 24px; }
     @media print {
       body { background: var(--body); background-color: var(--body); color: var(--text); }
@@ -1356,7 +1091,7 @@ function buildPrintHtml(data: ResumeData, order: SectionKey[], template: Templat
     window.onload = () => {
       window.focus();
       window.print();
-      setTimeout(() => window.close(), 300);
+
     };
   `;
 
@@ -1490,6 +1225,14 @@ function buildPrintHtml(data: ResumeData, order: SectionKey[], template: Templat
   `;
 }
 
+function safeWebUrl(value: string | undefined) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : undefined;
+  } catch { return undefined; }
+}
+
 function escapeHtml(str: string) {
   return str
     .replace(/&/g, "&amp;")
@@ -1613,7 +1356,7 @@ function StyledPreview({ data, order, template }: { data: ResumeData; order: Sec
                       <p className="text-xs opacity-80">{proj.role || "Role"}</p>
                       {proj.link && (
                         <a
-                          href={proj.link}
+                          href={safeWebUrl(proj.link)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className={palette.link}
@@ -1710,7 +1453,7 @@ function StyledPreview({ data, order, template }: { data: ResumeData; order: Sec
                   <p className="text-xs opacity-80">{repo.role || "Role"}</p>
                   {repo.link && (
                     <a
-                      href={repo.link}
+                      href={safeWebUrl(repo.link)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={palette.link}

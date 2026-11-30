@@ -1,0 +1,117 @@
+import { test, expect } from "@playwright/test";
+
+test("homepage, case-study navigation and direct links", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/");
+  await expect(page).toHaveTitle("Ario Pratomo | Software Engineer");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ario Pratomo.");
+  await expect(page.locator(".work-row")).toHaveCount(4);
+  await page.getByRole("link", { name: "Read Panggung Studio case study" }).click();
+  await expect(page).toHaveURL(/project=panggung-studio/);
+  await expect(page.getByRole("heading", { name: "Panggung Studio", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Android & streaming" }).click();
+  await expect(page.locator("#tech-stack").getByText("Jetpack Compose", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Android & streaming" })).toHaveAttribute("aria-pressed", "true");
+  await page.locator("summary").first().click();
+  await expect(page.locator("details").first()).toHaveAttribute("open", "");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Panggung Studio", level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Ario Pratomo.", level: 1 })).toBeVisible();
+  await page.goto("/?project=unknown");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ario Pratomo.");
+  expect(errors).toEqual([]);
+});
+
+test("mobile navigation and all views fit without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("navigation").getByRole("link", { name: "Work" }).click();
+  await expect(page).toHaveURL(/#projects/);
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+  for (const route of ["/", "/?project=ducking-platform", "/?project=panggung-studio", "/?project=ducking-company-profile", "/?project=multi-tenant-landing-page", "/?view=cv", "/?view=resume"]) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  }
+});
+
+test("public CV is factual and printable", async ({ page }) => {
+  await page.goto("/?view=cv");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ario Pratomo");
+  await expect(page.getByText("August 2020 – Present")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Panggung Studio" })).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".site-header")).toBeHidden();
+  await expect(page.locator(".public-cv")).toBeVisible();
+  await expect(page.locator(".quick-tools")).toBeHidden();
+});
+
+test("builder stays local, exports edited data and supports accessible reorder", async ({ page }) => {
+  const externalRequests: string[] = [];
+  page.on("request", request => { if (!request.url().startsWith("http://127.0.0.1:4173") && !request.url().startsWith("blob:")) externalRequests.push(request.url()); });
+  await page.goto("/?view=resume");
+  await expect(page.getByRole("heading", { name: "Résumé builder" })).toBeVisible();
+  await page.getByRole("button", { name: "Load Ario’s résumé" }).click();
+  await expect(page.getByLabel("Name", { exact: true }).first()).toHaveValue("Ario Pratomo");
+  await page.getByLabel("Name", { exact: true }).first().fill("<script>alert(1)</script>");
+  await page.getByRole("button", { name: "Move Skills down" }).click();
+  await expect(page.getByRole("button", { name: "Move Skills up" })).toBeEnabled();
+  await page.getByRole("button", { name: "Short (ATS)" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "JSON", exact: true }).click()]);
+  expect(download.suggestedFilename()).toBe("resume.json");
+  const stream = await download.createReadStream();
+  expect(stream).not.toBeNull();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
+  const data = JSON.parse(Buffer.concat(chunks).toString());
+  expect(data.name).toBe("<script>alert(1)</script>");
+  expect(data.summary).toContain("Software Engineer");
+  expect(externalRequests).toEqual([]);
+});
+
+test("keyboard command search types normally and closes with Escape", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Command palette" })).toBeVisible();
+  await page.getByRole("button", { name: "Command palette" }).focus();
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("textbox").pressSequentially("projects");
+  await expect(dialog.getByRole("textbox")).toHaveValue("projects");
+  await expect(dialog.getByRole("button", { name: "Go to Projects" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeHidden();
+});
+
+test("sharing copies the correct project URL and résumé print escapes text", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/?project=panggung-studio");
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByRole("status")).toHaveText("Link copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("?project=panggung-studio");
+
+  await page.goto("/?view=resume");
+  await page.getByLabel("Name", { exact: true }).fill("<script>window.__unexpected = true</script>");
+  // Capture the print document without opening a native browser print dialog.
+  await page.evaluate(() => {
+    const open = window.open.bind(window);
+    window.open = (...args) => {
+      const target = open(...args);
+      if (target) target.print = () => {};
+      return target;
+    };
+  });
+  const [popup] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: "PDF", exact: true }).click()]);
+  await expect(popup.locator("h1")).toHaveText("<script>window.__unexpected = true</script>");
+  expect(await popup.locator("body script").count()).toBe(0);
+  await popup.close();
+});
