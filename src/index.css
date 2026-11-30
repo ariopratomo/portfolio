@@ -122,12 +122,21 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .lifecycle { container-type: inline-size; margin-top: 22px; padding-top: 15px; border-top: 1px solid #1b1b1766; color: var(--signal); }
 .lifecycle-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; }
 .lifecycle-heading h2 { font-size: 13px; font-weight: 850; }
-.lifecycle-heading > span { font-size: 11px; color: #31351e; font-weight: 650; }
+.lifecycle-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; }
+.lifecycle-heading-actions > span { font-size: 11px; color: #31351e; font-weight: 650; }
+.lifecycle-playback { display: inline-flex; gap: 4px; align-items: center; min-height: 28px; padding: 2px 6px; border: 1px solid var(--signal); background: transparent; color: var(--signal); font-size: 11px; font-weight: 750; }
+.lifecycle-playback:focus-visible { outline-color: #244fc9; }
+.lifecycle-playback:disabled { opacity: .7; }
+.lifecycle-diagram { position: relative; margin-inline: 5px; }
 .lifecycle-steps { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0 16px; list-style: none; padding: 0; margin: 0; }
 .lifecycle-step { position: relative; min-width: 0; }
-.lifecycle-step button { width: 100%; min-height: 44px; display: grid; place-items: center; padding: 5px 2px; border: 2px solid var(--signal); background: #fffdf4; color: var(--signal); box-shadow: 2px 3px var(--signal); font-size: clamp(10px, 2.25cqi, 12px); font-weight: 800; text-transform: uppercase; transition: transform .16s var(--ease), box-shadow .16s var(--ease); }
+.lifecycle-step button { position: relative; width: 100%; min-height: 44px; display: grid; place-items: center; padding: 5px 2px; border: 2px solid var(--signal); background: #fffdf4; color: var(--signal); box-shadow: 2px 3px var(--signal); font-size: clamp(10px, 2.25cqi, 12px); font-weight: 800; text-transform: uppercase; transition: transform .16s var(--ease), box-shadow .16s var(--ease); }
 .lifecycle-step button.lifecycle-security { background: var(--yellow); }
-.lifecycle-step button[aria-pressed="true"] { outline: 1px dashed var(--signal); outline-offset: 3px; }
+.lifecycle-outline { display: none; position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); pointer-events: none; overflow: visible; }
+.lifecycle-outline rect { width: calc(100% - 3px); height: calc(100% - 3px); fill: none; stroke: var(--signal); stroke-width: 1.5px; stroke-dasharray: 4 3; }
+.lifecycle-step button[aria-pressed="true"] .lifecycle-outline { display: block; }
+.lifecycle[data-running="true"] button[aria-pressed="true"] .lifecycle-outline rect { animation: lifecycle-march .85s linear infinite; }
+@keyframes lifecycle-march { to { stroke-dashoffset: -14; } }
 .lifecycle-step button:focus-visible { outline: 3px solid #244fc9; outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
   .lifecycle-step button:hover { transform: translate(-1px,-2px); box-shadow: 3px 5px var(--signal); }
@@ -137,13 +146,13 @@ input, textarea { caret-color: var(--ink); min-width: 0; }
 .lifecycle-track { position: relative; display: grid; justify-items: center; padding-top: 12px; gap: 4px; }
 .lifecycle-track::before { content: ""; position: absolute; top: 16px; left: 50%; width: calc(100% + 16px); height: 1px; background: var(--signal); }
 .lifecycle-step:last-child .lifecycle-track::before { content: none; }
-.lifecycle-dot { position: relative; z-index: 1; width: 8px; height: 8px; border: 1.5px solid var(--signal); background: var(--signal); border-radius: 50%; animation: lifecycle-signal .48s var(--ease) both; }
-.lifecycle-step:nth-child(2) .lifecycle-dot { animation-delay: .19s; }
-.lifecycle-step:nth-child(3) .lifecycle-dot { animation-delay: .38s; }
-.lifecycle-step:nth-child(4) .lifecycle-dot { animation-delay: .57s; }
-.lifecycle-step:nth-child(5) .lifecycle-dot { animation-delay: .76s; }
-.lifecycle-step button[aria-pressed="true"] ~ .lifecycle-track .lifecycle-dot { background: var(--yellow); transform: scale(1.55); }
-@keyframes lifecycle-signal { 35% { scale: 1.65; background: var(--yellow); } }
+.lifecycle-dot { position: relative; z-index: 1; width: 8px; height: 8px; border: 1.5px solid var(--signal); background: var(--signal); border-radius: 50%; }
+.lifecycle-runner { position: absolute; top: 0; left: 0; width: 14px; height: 14px; z-index: 2; pointer-events: none; visibility: hidden; }
+.lifecycle-diagram[data-measured="true"] .lifecycle-runner { visibility: visible; }
+.lifecycle[data-running="true"] .lifecycle-runner:not([data-stage="0"]) { transition: transform .48s var(--ease); }
+.lifecycle-runner-dot { display: block; width: 100%; height: 100%; border: 2px solid var(--signal); border-radius: 50%; background: var(--yellow); }
+.lifecycle[data-running="true"] .lifecycle-runner-dot { animation: lifecycle-blink .9s ease-in-out infinite; }
+@keyframes lifecycle-blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .6; transform: scale(1.16); } }
 .lifecycle-number { font: 700 10px var(--font-mono); line-height: 1; }
 .lifecycle-detail { font-size: 12px; line-height: 1.5; color: #31351e; margin-top: 10px; min-height: 3em; }
 .lifecycle-detail strong { color: var(--signal); }

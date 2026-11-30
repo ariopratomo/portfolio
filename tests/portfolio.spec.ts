@@ -338,7 +338,10 @@ test("LinkedIn-aligned profile, completed education and certification validity",
 test("engineering lifecycle keeps five stages visible and supports optional interaction", async ({ page }) => {
   await page.goto("/");
   const lifecycle = page.getByRole("region", { name: "Engineering lifecycle" });
-  await expect(lifecycle.getByRole("button")).toHaveCount(5);
+  await lifecycle.getByRole("button", { name: "Pause lifecycle animation" }).click();
+  const stepButtons = lifecycle.locator(".lifecycle-steps").getByRole("button");
+  await expect(stepButtons).toHaveCount(5);
+  await lifecycle.getByRole("button", { name: "Design" }).click();
   await expect(lifecycle.getByRole("button", { name: "Design" })).toHaveAttribute("aria-pressed", "true");
   const stages = ["Build", "Secure", "Deploy", "Operate"];
   for (const stage of stages) {
@@ -355,12 +358,47 @@ test("engineering lifecycle keeps five stages visible and supports optional inte
   await expect(lifecycle.locator("[aria-live]")).toContainText("security");
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
-    await expect(lifecycle.getByRole("button")).toHaveCount(5);
+    await expect(stepButtons).toHaveCount(5);
     expect(await lifecycle.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
   }
   await page.getByRole("button", { name: "Dark mode" }).click();
   await expect(lifecycle.getByRole("button", { name: "Secure" })).toHaveAttribute("aria-pressed", "true");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(lifecycle.locator(".lifecycle-dot").first()).toHaveCSS("animation-name", "none");
+  await expect(lifecycle.locator(".lifecycle-runner-dot")).toHaveCSS("animation-name", "none");
+  await expect(lifecycle.locator("button[aria-pressed=true] .lifecycle-outline rect")).toHaveCSS("animation-name", "none");
+});
+
+test("lifecycle signal traverses the stages, pulses, marches the border and pauses", async ({ page }) => {
+  await page.goto("/");
+  const lifecycle = page.getByRole("region", { name: "Engineering lifecycle" });
+  await lifecycle.scrollIntoViewIfNeeded();
+  const runner = lifecycle.locator(".lifecycle-runner");
+  const signal = lifecycle.locator(".lifecycle-runner-dot");
+  await expect(lifecycle).toHaveAttribute("data-running", "true");
+  await expect(signal).toHaveCSS("animation-name", "lifecycle-blink");
+  await expect(lifecycle.locator("button[aria-pressed=true] .lifecycle-outline rect")).toHaveCSS("animation-name", "lifecycle-march");
+  for (const [index, stage] of ["Build", "Secure", "Deploy", "Operate", "Design"].entries()) {
+    await expect(runner).toHaveAttribute("data-stage", String((index + 1) % 5), { timeout: 3500 });
+    await expect(lifecycle.getByRole("button", { name: stage, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(lifecycle.locator(".lifecycle-detail")).toContainText(stage + ":");
+    // The moving signal arrives over the matching rail dot after the travel transition.
+    await expect.poll(async () => {
+      const [marker, anchor] = await Promise.all([
+        runner.boundingBox(),
+        lifecycle.locator(".lifecycle-dot").nth((index + 1) % 5).boundingBox(),
+      ]);
+      if (!marker || !anchor) return Infinity;
+      return Math.hypot(marker.x + marker.width / 2 - anchor.x - anchor.width / 2, marker.y + marker.height / 2 - anchor.y - anchor.height / 2);
+    }).toBeLessThan(2);
+  }
+  await lifecycle.getByRole("button", { name: "Secure", exact: true }).click();
+  await expect(lifecycle).toHaveAttribute("data-running", "false");
+  await expect(runner).toHaveAttribute("data-stage", "2");
+  await expect(signal).toHaveCSS("animation-name", "none");
+  await lifecycle.getByRole("button", { name: "Play lifecycle animation" }).click();
+  await expect(runner).toHaveAttribute("data-stage", "3", { timeout: 3500 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(lifecycle).toHaveAttribute("data-running", "false");
+  await expect(signal).toHaveCSS("animation-name", "none");
 });
