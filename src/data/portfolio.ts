@@ -39,6 +39,7 @@ export interface Project {
   coverImageAlt?: string;
   coverImageSize?: { width: number; height: number };
   coverImageCaption?: string;
+  gallery?: { src: string; alt: string; caption: string; width: number; height: number }[];
   featuredTech?: string[];
   techStack: Record<string, TechItem[]>;
   features: Feature[];
@@ -166,10 +167,14 @@ export const projects: Project[] = [
     duration: "August 2020 – Present",
     status: "Production",
     color: "indigo",
-    coverImage: "/ducking-member-login.webp",
-    coverImageAlt: "Public sign-in screen of the Ducking member web application",
-    coverImageSize: { width: 1363, height: 936 },
-    coverImageCaption: "Live member.ducking.id — public sign-in screen. Authenticated customer data is not shown.",
+    coverImage: "/ducking-member-products.webp",
+    coverImageAlt: "Ducking member product search with marketplace selector, visual search and product catalog",
+    coverImageSize: { width: 1050, height: 780 },
+    coverImageCaption: "Member product discovery — captured in the development environment, cropped to exclude account information.",
+    gallery: [
+      { src: "/ducking-member-login.webp", alt: "Public sign-in screen of the Ducking member web application", caption: "Public sign-in screen", width: 1363, height: 936 },
+      { src: "/ducking-member-tracking.webp", alt: "Live Tracking widget on the member dashboard with an empty case ID field", caption: "Dashboard · Live Tracking empty state (development environment)", width: 478, height: 593 },
+    ],
     featuredTech: ["React 19", "TypeScript", "Go", "Laravel", "MySQL"],
     links: [
       { label: "member.ducking.id", url: "https://member.ducking.id" },

@@ -1,8 +1,24 @@
+import { useEffect, useRef } from "react";
 import { certificationPeriod, profile, projects } from "../data/portfolio";
 import { pageHref } from "../navigation";
 import { ArrowUpRight, ArrowRight, MapPin, Code2, Briefcase, Mail, FileText } from "lucide-react";
 
 export function Homepage() {
+  const workList = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = workList.current;
+    if (!list || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("work-revealed");
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12 });
+    list.querySelectorAll(".work-row").forEach(row => observer.observe(row));
+    return () => observer.disconnect();
+  }, []);
   return (
     <div className="shell home">
       <section className="intro" aria-labelledby="intro-title">
@@ -31,9 +47,13 @@ export function Homepage() {
 
       <section id="projects" className="portfolio-section">
         <div className="section-heading"><h2>Selected work</h2><p>Production platforms and independent open-source engineering.</p></div>
-        <div className="work-list">
+        <div ref={workList} className="work-list">
           {projects.map((project, index) => (
-            <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""}`}>
+            <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""} ${index > 1 ? "work-compact" : ""}`}>
+              <div className="work-band">
+                <span>Project {String(index + 1).padStart(2, "0")}</span>
+                <span className="work-status"><span className="status-dot" aria-hidden="true"/>{project.status}</span>
+              </div>
               <div className="work-visual">
                 {project.coverImage ? <img src={project.coverImage} alt={project.coverImageAlt || project.title} loading="lazy" width={project.coverImageSize?.width} height={project.coverImageSize?.height} /> :
                   <div className="project-diagram">
@@ -42,7 +62,7 @@ export function Homepage() {
                   </div>}
               </div>
               <div className="work-copy">
-                <div className="work-meta"><span className="status-dot"/>{project.status}<span className="meta-separator"/> {project.role}</div>
+                <div className="work-meta">{project.role}</div>
                 <h3>{project.title}</h3>
                 <p className="work-subtitle">{project.subtitle}</p>
                 <p>{project.description.replace(/\*\*/g, "")}</p>
