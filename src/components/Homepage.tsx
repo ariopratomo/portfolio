@@ -49,12 +49,12 @@ export function Homepage() {
         <div className="section-heading"><h2>Selected work</h2><p>Production platforms and independent open-source engineering.</p></div>
         <div ref={workList} className="work-list">
           {projects.map((project, index) => (
-            <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""} ${index > 2 ? "work-compact" : ""}`}>
+            <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""} ${index > 3 ? "work-compact" : ""}`}>
               <div className="work-band">
                 <span>Project {String(index + 1).padStart(2, "0")}</span>
                 <span className="work-status"><span className="status-dot" aria-hidden="true"/>{project.status}</span>
               </div>
-              <div className="work-visual">
+              <div className={`work-visual${project.diagram ? " work-diagram-visual" : ""}${project.id === "panggung-studio" ? " work-studio-visual" : ""}`}>
                 {project.coverImage ? <img src={project.coverImage} alt={project.coverImageAlt || project.title} loading="lazy" width={project.coverImageSize?.width} height={project.coverImageSize?.height} /> :
                   <div className="project-diagram">
                     <div className="diagram-label">{project.diagram?.label ?? "Shared content platform"}</div>
