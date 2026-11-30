@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { profile, projects } from "../../data/portfolio";
+import { certificationPeriod, profile, projects } from "../../data/portfolio";
 import { Clipboard, Download, Eye, FileDown, LayoutTemplate, Plus, Sparkles, Trash2 } from "lucide-react";
 
 interface Experience {
@@ -257,11 +257,11 @@ export function ResumeBuilder() {
       phone: "", location: profile.location, website: profile.github,
       skills: Array.from(new Set(Object.values(profile.skills).flat())),
       experiences: profile.experience.map(exp => ({ company: exp.company, role: exp.role, period: exp.period, bullets: exp.highlights })),
-      projects: projects.filter(p => p.status === "Production").map(p => ({ name: p.title, role: p.role, period: p.duration, bullets: [p.subtitle], link: p.links?.[0]?.url })),
+      projects: projects.filter(p => p.status === "Production").map(p => ({ name: p.title, role: p.role, period: p.duration, bullets: [p.subtitle, p.description], link: p.links?.[0]?.url })),
       education: profile.education.map(edu => ({ school: edu.institution, degree: edu.degree, period: edu.period, detail: edu.description || "" })),
-      certifications: profile.certifications.map(name => ({ name, issuer: "", year: "" })),
+      certifications: profile.certifications.map(cert => ({ name: cert.name, issuer: cert.issuer, year: certificationPeriod(cert) })),
       achievements: [], languages: [],
-      openSource: projects.filter(p => p.status === "Open source").map(p => ({ name: p.title, role: p.role, link: p.links?.[0]?.url || "", bullets: [p.subtitle] })),
+      openSource: projects.filter(p => p.status === "Open source").map(p => ({ name: p.title, role: p.role, link: p.links?.[0]?.url || "", bullets: [p.subtitle, p.description] })),
     });
     setNotice("Portfolio data loaded. Review all details before exporting.");
   };
@@ -712,7 +712,7 @@ export function ResumeBuilder() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <Input label="Name" value={cert.name} onChange={(v) => setData((prev) => ({ ...prev, certifications: prev.certifications.map((c, i) => i === index ? { ...c, name: v } : c) }))} />
                   <Input label="Issuer" value={cert.issuer} onChange={(v) => setData((prev) => ({ ...prev, certifications: prev.certifications.map((c, i) => i === index ? { ...c, issuer: v } : c) }))} />
-                  <Input label="Year" value={cert.year} onChange={(v) => setData((prev) => ({ ...prev, certifications: prev.certifications.map((c, i) => i === index ? { ...c, year: v } : c) }))} />
+                  <Input label="Date / validity" value={cert.year} onChange={(v) => setData((prev) => ({ ...prev, certifications: prev.certifications.map((c, i) => i === index ? { ...c, year: v } : c) }))} />
                 </div>
                 <div className="flex justify-end">
                   <button

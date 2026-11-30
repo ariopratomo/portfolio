@@ -115,3 +115,34 @@ test("sharing copies the correct project URL and résumé print escapes text", a
   expect(await popup.locator("body script").count()).toBe(0);
   await popup.close();
 });
+
+test("LinkedIn-aligned profile, completed education and certification validity", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".intro-role")).toContainText("Backend Architecture, APIs & Application Security");
+  await expect(page.locator("#experience")).toContainText("from the ground up");
+  await expect(page.locator("#experience")).toContainText("Printidea");
+  await expect(page.locator("#education")).toContainText("GPA: 3.71");
+  await expect(page.locator("#education")).toContainText("GPA: 3.69");
+  await expect(page.locator("#certifications .credential")).toHaveCount(6);
+  await expect(page.locator("#certifications")).toContainText("Pre Security Certificate");
+  await expect(page.locator("#certifications")).toContainText("Valid until May 2029");
+  await expect(page.locator("#certifications")).toContainText("Expired December 2022");
+  await page.goto("/?view=cv");
+  await expect(page.locator(".cv-title")).toHaveText("Software Engineer | Go, Laravel & React | Backend Architecture, APIs & Application Security");
+  await expect(page.locator(".public-cv")).toContainText("Pre Security Certificate — TryHackMe (May 2026 · Valid until May 2029)");
+  await expect(page.locator(".public-cv")).toContainText("Expired August 2022");
+  await expect(page.locator(".public-cv")).toContainText("GPA: 3.71");
+  await page.goto("/?view=resume");
+  await page.getByRole("button", { name: "Load Ario’s résumé" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "JSON", exact: true }).click()]);
+  const stream = await download.createReadStream();
+  expect(stream).not.toBeNull();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
+  const data = JSON.parse(Buffer.concat(chunks).toString());
+  expect(data.certifications).toHaveLength(6);
+  expect(data.certifications[0]).toEqual({ name: "Pre Security Certificate", issuer: "TryHackMe", year: "May 2026 · Valid until May 2029" });
+  expect(data.education[0].detail).toBe("GPA: 3.71");
+  expect(data.experiences[0].role).toBe("Fullstack Engineer");
+  expect(data.openSource[0].bullets.join(" ")).toContain("AI-assisted development");
+});

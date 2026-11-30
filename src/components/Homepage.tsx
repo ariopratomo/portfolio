@@ -1,4 +1,4 @@
-import { profile, projects } from "../data/portfolio";
+import { certificationPeriod, profile, projects } from "../data/portfolio";
 import { pageHref } from "../navigation";
 import { ArrowUpRight, ArrowRight, MapPin, Code2, Briefcase, Mail, FileText } from "lucide-react";
 
@@ -9,8 +9,8 @@ export function Homepage() {
         <div className="intro-copy">
           <p className="location"><MapPin size={15} /> {profile.location}</p>
           <h1 id="intro-title">{profile.name}<span>.</span></h1>
-          <p className="intro-role">Software engineer.<br />Backend by focus, <span>full-stack by experience.</span></p>
-          <p className="intro-description">I build and operate software from the API and database to the interface and production infrastructure.</p>
+          <p className="intro-role">{profile.title.split(" | ")[0]}.<br /><span>{profile.title.split(" | ").slice(1).join(" · ")}</span></p>
+          <p className="intro-description">{profile.tagline}</p>
           <div className="action-row">
             <a className="action primary" href="#projects">Explore my work <ArrowRight size={17} /></a>
             <a className="action secondary" href="?view=cv"><FileText size={17} /> View résumé</a>
@@ -22,8 +22,8 @@ export function Homepage() {
           </div>
         </div>
         <aside className="intro-aside" aria-label="Professional focus">
-          <div className="availability"><span /> Open to software engineering opportunities</div>
-          <div className="focus-entry"><span>Currently</span><strong>Fullstack Engineer</strong><p>Ducking ID · Since August 2020</p></div>
+          <div className="availability"><span /> Production engineering · 6+ years</div>
+          <div className="focus-entry"><span>Currently</span><strong>{profile.experience[0].role}</strong><p>{profile.experience[0].company} · {profile.experience[0].period}</p></div>
           <div className="focus-entry"><span>Core stack</span><strong>Go · Laravel · React</strong><p>Backend architecture, REST APIs, security</p></div>
           <div className="focus-entry"><span>Outside work</span><strong>Open-source systems</strong><p>Android, Rust & native media tooling</p></div>
         </aside>
@@ -67,20 +67,20 @@ export function Homepage() {
         <p className="lead-text">{profile.about}</p>
       </section>
       <section id="skills" className="portfolio-section">
-        <div className="section-heading"><h2>Technical toolkit</h2><p>Technologies and practices I use in production.</p></div>
+        <div className="section-heading"><h2>Technical toolkit</h2><p>Technologies and practices across production and independent projects.</p></div>
         <dl className="skills-list">{Object.entries(profile.skills).map(([category, skills]) => <div key={category}><dt>{category}</dt><dd>{skills.join(" · ")}</dd></div>)}</dl>
       </section>
       <div className="credentials-grid">
         <section id="education" className="portfolio-section">
           <div className="section-heading"><h2>Education</h2></div>
-          {profile.education.map(edu => <article key={edu.institution} className="credential"><h3>{edu.degree}</h3><p>{edu.institution}</p><p className="work-meta">{edu.period}</p></article>)}
+          {profile.education.map(edu => <article key={edu.institution} className="credential"><h3>{edu.degree}</h3><p>{edu.institution}</p><p className="work-meta">{edu.period}{edu.description && ` · ${edu.description}`}</p></article>)}
         </section>
         <section id="certifications" className="portfolio-section">
-          <div className="section-heading"><h2>Certifications</h2></div><ul className="detail-list">{profile.certifications.map(cert => <li key={cert}>{cert}</li>)}</ul>
+          <div className="section-heading"><h2>Certifications</h2></div>{profile.certifications.map(cert => <article className="credential" key={cert.name}><h3>{cert.name}</h3><p>{cert.issuer}</p><p className="work-meta">{certificationPeriod(cert)}</p></article>)}
         </section>
       </div>
       <section id="contact" className="contact-section">
-        <div><h2>Let’s talk engineering.</h2><p>Open to backend, full-stack and platform engineering opportunities.</p></div>
+        <div><h2>Let’s talk engineering.</h2><p>Interested in software engineering opportunities involving backend systems, product development and technical ownership.</p></div>
         <a className="action primary" href={`mailto:${profile.email}`}>Get in touch <ArrowUpRight size={17}/></a>
       </section>
     </div>
