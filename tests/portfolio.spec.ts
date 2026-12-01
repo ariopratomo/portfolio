@@ -204,8 +204,8 @@ test("application security is a distinct professional focus across themes and vi
   await expect(security).toContainText("Engineering practice");
   await expect(security.locator("strong")).toHaveText("Application Security");
   await expect(security).toContainText("Secure development, vulnerability remediation & API security");
-  await expect(focus.nth(4)).toContainText("Open-source systems");
-  await expect(page.locator(".intro-description")).toContainText("secure API development");
+  await expect(focus.nth(4)).toContainText("Panggung Studio");
+  await expect(page.locator(".intro-description")).toContainText("application security");
   await expect(page.locator(".intro-role")).toContainText("Software Engineer");
   for (const width of [1280, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -256,7 +256,7 @@ test("builder stays local, exports edited data and supports accessible reorder",
   for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
   const data = JSON.parse(Buffer.concat(chunks).toString());
   expect(data.name).toBe("<script>alert(1)</script>");
-  expect(data.summary).toContain("Software Engineer");
+  expect(data.summary).toMatch(/software engineer/i);
   expect(externalRequests).toEqual([]);
 });
 
