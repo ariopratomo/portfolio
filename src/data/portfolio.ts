@@ -103,7 +103,7 @@ export const profile: Profile = {
   title: "Software Engineer | Web Applications, APIs & Production Operations",
   tagline: "I build and support production web applications, connecting business requirements with API integrations, application security, deployment and day-to-day reliability.",
   about:
-    "I’m a software engineer in Jakarta with over six years of experience building and operating production web applications. I built Ducking ID’s cross-border e-commerce platform from the ground up and support its customer-facing and internal workflows within a small engineering team. My experience includes Laravel, React, database-backed applications, third-party API integrations, deployment and production support. The member backend was migrated from Laravel to Go through an extensively AI-assisted development process. My Go knowledge is foundational, and I’m continuing to deepen it. I use AI coding agents extensively throughout my development workflow, from technical exploration and implementation to testing and troubleshooting. My focus is understanding business requirements, defining expected behavior, coordinating changes, validating functionality and supporting releases. My work also includes Linux server administration, CI/CD, cloud infrastructure, backups, monitoring and incident resolution, as well as application security and vulnerability remediation. Outside work, I create and maintain Panggung Studio, an AI-assisted open-source Android broadcasting project with hands-on device testing. I’m open to opportunities in web applications, API integrations and production operations.",
+    "I’m a software engineer in Jakarta with over six years of experience building and operating production web applications. I built Ducking ID’s cross-border e-commerce platform from the ground up and support its customer-facing and internal workflows within a small engineering team. My project experience includes Go, Laravel, React, TypeScript, database-backed applications, third-party API integrations, deployment and production support. The member backend was migrated from Laravel to Go. I use AI coding agents extensively throughout my development workflow, from technical exploration and implementation to testing and troubleshooting. My focus is understanding business requirements, defining expected behavior, coordinating changes, validating functionality and supporting releases. My work also includes Linux server administration, CI/CD, cloud infrastructure, backups, monitoring and incident resolution, as well as application security and vulnerability remediation. Outside work, I create and maintain Panggung Studio, an AI-assisted open-source Android broadcasting project with hands-on device testing. I’m open to opportunities in web applications, API integrations and production operations.",
   developmentWorkflow: [
     "I start with the business problem, define requirements and expected behavior, and explore possible changes with AI coding agents. Coding agents handle most of the implementation, including codebase exploration, code generation, test creation, debugging and documentation.",
     "I check the resulting functionality against the requirements, run relevant tests, investigate unexpected behavior with AI assistance and coordinate releases. I distinguish practical project experience from independent proficiency in a language or framework, and continue learning the foundations behind the tools I use.",
@@ -121,12 +121,12 @@ export const profile: Profile = {
   github: "https://github.com/ariopratomo",
   linkedin: "https://www.linkedin.com/in/arioprtmo",
   skills: {
-    "Web applications & APIs": ["Laravel", "PHP", "React", "JavaScript", "REST APIs", "MySQL", "Responsive Web Design", "Progressive Web Applications"],
+    "Web applications & APIs": ["Go (production project experience)", "PHP", "Laravel", "React", "TypeScript (project experience)", "JavaScript", "REST APIs", "MySQL", "Responsive Web Design", "Progressive Web Applications"],
     "DevOps & infrastructure": ["CI/CD", "GitHub Actions", "Jenkins", "Linux System Administration", "Cloud Infrastructure", "Docker", "Reverse Proxy", "TLS / HTTPS", "S3-Compatible Object Storage"],
     "Production operations": ["Database Administration", "Database Backups", "Monitoring", "Production Troubleshooting", "Incident Resolution"],
     "Application security": ["Application Security", "API Security", "Vulnerability Remediation"],
     "Development workflow": ["AI-Assisted Development", "Requirements Definition", "Implementation Coordination", "Functional Testing", "Troubleshooting", "Git", "GitHub"],
-    "Learning & project technologies": ["Go (foundational; AI-assisted projects)", "TypeScript (project experience)", "Rust, libobs & Android (AI-assisted Panggung Studio project stack)"],
+    "Open-source project technologies": ["Rust, libobs & Android (Panggung Studio project stack)"],
   },
   certifications: [
     { name: "Pre Security Certificate", issuer: "TryHackMe", issued: "May 2026", expires: "May 2029" },
@@ -145,7 +145,7 @@ export const profile: Profile = {
         "Built Ducking ID’s cross-border e-commerce platform from the ground up and continue to support it as the primary engineer within a small team.",
       highlights: [
         "Translate business requirements into application workflows and coordinate implementation, deployment and production support across customer-facing and internal applications, using AI coding agents extensively.",
-        "Supported the AI-assisted migration of the customer-facing member backend from Laravel to Go; the member application now runs on React/TypeScript and Go. My Go knowledge is foundational.",
+        "Led the customer-facing member backend migration from Laravel to Go with extensive AI-assisted development; the member application now runs on React/TypeScript and Go.",
         "Build and maintain a dedicated marketplace integration service consumed by the member backend for Taobao and 1688 product discovery, order workflows and provider reliability.",
         "Develop and maintain Checkmarking, a separate internal operations platform supporting customer management, procurement, billing, fulfillment and reporting.",
         "Own production operations: Linux server administration, cloud provisioning, containerization, CI/CD and application deployments.",
@@ -178,7 +178,7 @@ export const projects: Project[] = [
     title: "Ducking Platform",
     subtitle: "Cross-border e-commerce · React member frontend · Go backend",
     description:
-      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. The customer-facing member.ducking.id frontend uses React and TypeScript for product search, grouped carts, purchase orders, messaging and dashboards. The member backend was migrated from Laravel to Go, with most Go implementation handled through AI coding agents; my personal Go knowledge is foundational. My role includes defining business requirements, coordinating changes, checking expected behavior, deployment and production support. The member backend consumes a dedicated marketplace integration service for Taobao and 1688; internal operations systems remain separate.",
+      "I built Ducking ID’s cross-border e-commerce platform from scratch and remain its primary engineer. The customer-facing member.ducking.id frontend uses React and TypeScript for product search, grouped carts, purchase orders, messaging and dashboards. The member backend was migrated from Laravel to Go through AI-assisted development. My role includes defining business requirements, coordinating changes, checking expected behavior, deployment and production support. The member backend consumes a dedicated marketplace integration service for Taobao and 1688; internal operations systems remain separate.",
     role: "Primary engineer · Fullstack Engineer",
     duration: "August 2020 – Present",
     status: "Production",
