@@ -42,15 +42,15 @@ export function Homepage() {
         <aside className="intro-aside" aria-label="Professional focus">
           <div className="availability"><span /> Production engineering · 6+ years</div>
           <div className="focus-entry"><span>Currently</span><strong>{profile.experience[0].role}</strong><p>{profile.experience[0].company} · {profile.experience[0].period}</p></div>
-          <div className="focus-entry"><span>Core stack</span><strong>Go · Laravel · React</strong><p>Backend architecture, REST APIs</p></div>
+          <div className="focus-entry"><span>Web applications &amp; APIs</span><strong>Laravel · React</strong><p>Go: foundational, AI-assisted project experience</p></div>
           <div className="focus-entry"><span>Production operations</span><strong>DevOps & reliability</strong><p>CI/CD, Linux, cloud, monitoring</p></div>
           <div className="focus-entry"><span>Engineering practice</span><strong>Application Security</strong><p>Secure development, vulnerability remediation &amp; API security</p></div>
-          <div className="focus-entry"><span>Outside work</span><strong>Open-source systems</strong><p>Android, Rust & native media tooling</p></div>
+          <div className="focus-entry"><span>Outside work</span><strong>Panggung Studio</strong><p>AI-assisted Android broadcasting project</p></div>
         </aside>
       </section>
 
       <section id="projects" className="portfolio-section">
-        <div className="section-heading"><h2>Selected work</h2><p>Production platforms and independent open-source engineering.</p></div>
+        <div className="section-heading"><h2>Selected work</h2><p>Production platforms and independent open-source projects. Technologies shown describe the systems, not independent mastery.</p></div>
         <div ref={workList} className="work-list">
           {projects.map((project, index) => (
             <article key={project.id} className={`work-row ${index === 0 ? "work-featured" : ""} ${index > 3 ? "work-compact" : ""}`}>
@@ -112,7 +112,7 @@ export function Homepage() {
         </div>
       </section>
       <section id="skills" className="portfolio-section">
-        <div className="section-heading"><h2>Technical toolkit</h2><p>Technologies and practices across production and independent projects.</p></div>
+        <div className="section-heading"><h2>Technical toolkit</h2><p>Practical experience, development workflow and explicitly labeled project technologies.</p></div>
         <dl className="skills-list">{Object.entries(profile.skills).map(([category, skills]) => <div key={category}><dt>{category}</dt><dd>{skills.join(" · ")}</dd></div>)}</dl>
       </section>
       <div className="credentials-grid">
