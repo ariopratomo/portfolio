@@ -121,7 +121,7 @@ export const profile: Profile = {
   github: "https://github.com/ariopratomo",
   linkedin: "https://www.linkedin.com/in/arioprtmo",
   skills: {
-    "Web applications & APIs": ["Go (production project experience)", "PHP", "Laravel", "React", "TypeScript (project experience)", "JavaScript", "REST APIs", "MySQL", "Responsive Web Design", "Progressive Web Applications"],
+    "Web applications & APIs": ["Go", "PHP", "Laravel", "React", "TypeScript (project experience)", "JavaScript", "REST APIs", "MySQL", "Responsive Web Design", "Progressive Web Applications"],
     "DevOps & infrastructure": ["CI/CD", "GitHub Actions", "Jenkins", "Linux System Administration", "Cloud Infrastructure", "Docker", "Reverse Proxy", "TLS / HTTPS", "S3-Compatible Object Storage"],
     "Production operations": ["Database Administration", "Database Backups", "Monitoring", "Production Troubleshooting", "Incident Resolution"],
     "Application security": ["Application Security", "API Security", "Vulnerability Remediation"],
