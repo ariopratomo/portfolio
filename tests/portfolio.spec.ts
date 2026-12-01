@@ -157,19 +157,22 @@ test("mobile navigation and all views fit without horizontal overflow", async ({
 test("AI-assisted development is described as an engineering workflow", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".intro-role")).not.toContainText(/AI/);
-  await expect(page.locator("#about")).toContainText("I incorporate AI coding agents into my development workflow");
+  await expect(page.locator("#about")).toContainText("I use AI coding agents extensively throughout my development workflow");
   const workflow = page.locator(".development-workflow");
   await expect(workflow.getByRole("heading", { name: "How I work" })).toBeVisible();
-  await expect(workflow).toContainText("Coding agents handle much of the implementation");
-  await expect(workflow).toContainText("retaining responsibility for technical decisions");
+  await expect(workflow).toContainText("Coding agents handle most of the implementation");
+  await expect(workflow).toContainText("distinguish practical project experience from independent proficiency");
   await expect(page.locator("#skills")).toContainText("AI-Assisted Development");
+  await expect(page.locator("#skills")).toContainText("Go (foundational; AI-assisted projects)");
+  await expect(page.locator("#skills")).not.toContainText("Node.js");
+  await expect(page.locator("#about")).toContainText("My Go knowledge is foundational");
   await page.goto("/?view=cv");
-  await expect(page.locator(".public-cv")).toContainText("I incorporate AI coding agents into my development workflow");
+  await expect(page.locator(".public-cv")).toContainText("I use AI coding agents extensively throughout my development workflow");
   await expect(page.locator(".public-cv")).toContainText("AI-Assisted Development");
-  await expect(page.locator(".public-cv")).not.toContainText("Coding agents handle much of the implementation");
+  await expect(page.locator(".public-cv")).not.toContainText("Coding agents handle most of the implementation");
   await page.goto("/?view=resume");
   await page.getByRole("button", { name: "Load Ario’s résumé" }).click();
-  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(/I incorporate AI coding agents into my development workflow/);
+  await expect(page.getByLabel("Summary", { exact: true })).toHaveValue(/I use AI coding agents extensively throughout my development workflow/);
 });
 
 test("production operations are prominent without exposing employer infrastructure", async ({ page }) => {
@@ -302,7 +305,7 @@ test("sharing copies the correct project URL and résumé print escapes text", a
 
 test("LinkedIn-aligned profile, completed education and certification validity", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".intro-role")).toContainText("Backend Architecture, APIs & Application Security");
+  await expect(page.locator(".intro-role")).toContainText("Web Applications, APIs & Production Operations");
   await expect(page.locator("#experience")).toContainText("from the ground up");
   await expect(page.locator("#experience")).toContainText("Printidea");
   await expect(page.locator("#education")).toContainText("GPA: 3.71");
@@ -312,7 +315,7 @@ test("LinkedIn-aligned profile, completed education and certification validity",
   await expect(page.locator("#certifications")).toContainText("Valid until May 2029");
   await expect(page.locator("#certifications")).toContainText("Expired December 2022");
   await page.goto("/?view=cv");
-  await expect(page.locator(".cv-title")).toHaveText("Software Engineer | Go, Laravel & React | Backend Architecture, APIs & Application Security");
+  await expect(page.locator(".cv-title")).toHaveText("Software Engineer | Web Applications, APIs & Production Operations");
   await expect(page.locator(".public-cv")).toContainText("Pre Security Certificate — TryHackMe (May 2026 · Valid until May 2029)");
   await expect(page.locator(".public-cv")).toContainText("Expired August 2022");
   await expect(page.locator(".public-cv")).toContainText("GPA: 3.71");
