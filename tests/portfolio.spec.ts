@@ -158,7 +158,7 @@ test("AI-assisted development is described as an engineering workflow", async ({
   await expect(workflow).toContainText("Coding agents handle most of the implementation");
   await expect(workflow).toContainText("distinguish practical project experience from independent proficiency");
   await expect(page.locator("#skills")).toContainText("AI-Assisted Development");
-  await expect(page.locator("#skills")).toContainText("Go (production project experience)");
+  await expect(page.locator("#skills").getByText("Go", { exact: true })).toBeVisible();
   await expect(page.locator(".intro-aside")).toContainText("Go · Laravel · React");
   await expect(page.locator("#skills")).not.toContainText("Node.js");
   await expect(page.locator("#about")).toContainText("My project experience includes Go");
